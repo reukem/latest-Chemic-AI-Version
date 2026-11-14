@@ -20,6 +20,7 @@ import { ReactionKineticsModal } from './ReactionKineticsModal';
 import { VseprOrbitalModal } from './VseprOrbitalModal';
 import SettingsModal from './SettingsModal';
 import ChemicLogo from './components/ChemicLogo';
+import lucyFacePFP from '../assets/lucy_FACE_PFP_clean.png';
 import { t } from '../i18n/uiTranslations';
 
 const PerformanceHud: React.FC = () => {
@@ -193,7 +194,7 @@ const UIOverlay: React.FC = () => {
 
     useEffect(() => {
         const handleKeyDownEscape = (e: KeyboardEvent) => {
-            if (e.key === 'Escape') {
+            if (e.key === 'Escape' && useSimulationStore.getState().appState === 'WORKBENCH') {
                 togglePause();
             }
         };
@@ -213,7 +214,10 @@ const UIOverlay: React.FC = () => {
     const hoveredChem = hoveredChemId ? CHEMICAL_REGISTRY[hoveredChemId] : null;
 
     return (
-        <div className="absolute inset-0 pointer-events-none font-sans overflow-hidden select-none z-50">
+        <div
+            style={{ zIndex: isPaused ? 110 : 50 }}
+            className="absolute inset-0 pointer-events-none font-sans overflow-hidden select-none"
+        >
 
             {/* Top Left Section: Sleek Cyber-Glass Floating Command Dock */}
             <div className="absolute top-4 left-4 flex flex-col gap-3 pointer-events-auto w-80">
@@ -1125,36 +1129,224 @@ const UIOverlay: React.FC = () => {
 
             {/* PAUSE MENU OVERLAY */}
             {isPaused && (
-                <div className="fixed inset-0 z-[100] bg-[#02050c]/85 backdrop-blur-xl flex flex-col items-center justify-center pointer-events-auto">
-                    <div className="absolute bottom-6 left-6">
-                        <LanguageToggle />
-                    </div>
-                    
-                    <div className="text-center mb-10">
-                        <h2 className="text-4xl md:text-5xl font-black font-mono text-transparent bg-clip-text bg-gradient-to-r from-cyan-300 via-blue-400 to-indigo-400 drop-shadow-[0_0_25px_rgba(34,211,238,0.6)] tracking-[0.3em] uppercase mb-2">
-                            {t('simPaused', language)}
-                        </h2>
-                        <p className="text-sm font-mono text-cyan-400/80">
-                            {t('simPausedDesc', language)}
-                        </p>
-                    </div>
+                <div
+                    className="fixed inset-0 z-[100] bg-[#020612]/80 backdrop-blur-xl flex flex-col items-center justify-center p-4 md:p-6 pointer-events-auto select-none"
+                    onClick={() => { audioManager.playClick(); togglePause(); }}
+                >
+                    <div className="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[560px] h-[560px] bg-cyan-500/10 rounded-full blur-[130px] pointer-events-none" />
 
-                    <div className="flex flex-col gap-4 w-72">
-                        <button 
-                            onClick={() => { audioManager.playClick(); togglePause(); }}
-                            onMouseEnter={() => audioManager.playHover()}
-                            className="w-full py-3.5 bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 rounded-xl text-white transition-all shadow-[0_0_20px_rgba(34,211,238,0.3)] font-mono font-bold tracking-wider uppercase active:scale-95"
-                        >
-                            {t('btnResume', language)}
-                        </button>
+                    <div
+                        onClick={e => e.stopPropagation()}
+                        style={{ width: 'min(660px, 95vw)' }}
+                        className="scifi-hud-card relative rounded-3xl bg-gradient-to-b from-[#06182c]/96 via-[#030c1a]/96 to-[#08061a]/98 border-2 border-cyan-400/45 shadow-[0_20px_65px_rgba(0,0,0,0.92),0_0_40px_rgba(34,211,238,0.18)] backdrop-blur-2xl overflow-hidden p-5 md:p-6 flex flex-col gap-4 cursor-default"
+                    >
+                        <div className="absolute top-0 left-6 right-6 h-[3px] rounded-full bg-gradient-to-r from-emerald-400 via-cyan-400 via-purple-400 to-amber-400 shadow-[0_0_12px_rgba(52,211,153,0.8)]" />
 
-                        <button 
-                            onClick={() => { audioManager.playClick(); togglePause(); setAppState('MENU'); }}
-                            onMouseEnter={() => audioManager.playHover()}
-                            className="w-full py-3.5 bg-slate-900/90 border border-slate-700 hover:border-rose-500/80 rounded-xl text-slate-300 hover:text-white transition-all font-mono font-bold tracking-wider uppercase active:scale-95"
-                        >
-                            {t('btnExitMenu', language)}
-                        </button>
+                        {/* Header Bar */}
+                        <div className="flex items-center justify-between gap-3 flex-wrap pb-3 border-b border-cyan-500/20">
+                            <div className="flex items-center gap-2.5">
+                                <span className="w-2.5 h-2.5 rounded-full bg-amber-400 shadow-[0_0_10px_#fbbf24] animate-pulse" />
+                                <span className="text-[10px] font-mono font-bold tracking-[0.2em] text-amber-300 uppercase">
+                                    {isVi ? 'TRƯỜNG NGƯNG ĐỌNG THỜI GIAN' : 'STASIS FIELD ENGAGED'}
+                                </span>
+                            </div>
+                            <div className="flex items-center gap-2">
+                                <LanguageToggle variant="segmented" />
+                                <span className="px-2.5 py-1 rounded-xl bg-slate-900/90 border border-cyan-800/50 text-[10px] font-mono text-slate-300 font-bold">
+                                    {isVi ? 'ESC để tiếp tục' : 'ESC to resume'}
+                                </span>
+                            </div>
+                        </div>
+
+                        {/* Title & Lucy Standby Badge */}
+                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                            <div>
+                                <h2 className="text-2xl md:text-3xl font-black font-mono chemic-pause-title tracking-wider uppercase">
+                                    {t('simPaused', language)}
+                                </h2>
+                                <p className="text-xs font-sans text-slate-300 mt-1">
+                                    {t('simPausedDesc', language)}
+                                </p>
+                            </div>
+                            <div className="flex items-center gap-2.5 px-3 py-2 rounded-2xl bg-[#041020]/90 border border-cyan-500/30 shrink-0">
+                                <img src={lucyFacePFP} alt="Prof. Lucy" className="w-9 h-9 rounded-full border border-emerald-400 object-cover" />
+                                <div className="flex flex-col">
+                                    <span className="text-[10px] font-mono font-bold text-emerald-300 uppercase">
+                                        {isVi ? 'CÔ LUCY ĐANG CHỜ' : 'LUCY ON STANDBY'}
+                                    </span>
+                                    <span className="text-[10.5px] font-sans text-slate-300">
+                                        {isVi ? 'Dữ liệu phản ứng đã khóa an toàn :3' : 'Equilibria locked safely :3'}
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* Telemetry Snapshot Cards */}
+                        <div className="chemic-pause-telemetry">
+                            <div className="p-3 rounded-2xl bg-[#030b17]/90 border border-cyan-500/25 flex flex-col gap-0.5">
+                                <span className="text-[9.5px] font-mono text-slate-400 uppercase tracking-wider">
+                                    {isVi ? 'BÌNH ĐANG HOẠT ĐỘNG' : 'ACTIVE VESSELS'}
+                                </span>
+                                <span className="text-lg font-mono font-black text-cyan-300">
+                                    {containers.length} / 4
+                                </span>
+                                <span className="text-[10px] font-mono text-slate-400">
+                                    {isVi
+                                        ? `${Object.keys(containers.reduce<Record<string, number>>((acc, v) => Object.assign(acc, v.contents || {}), {})).length} loại hóa chất`
+                                        : `${Object.keys(containers.reduce<Record<string, number>>((acc, v) => Object.assign(acc, v.contents || {}), {})).length} active species`}
+                                </span>
+                            </div>
+
+                            <div className="p-3 rounded-2xl bg-[#030b17]/90 border border-cyan-500/25 flex flex-col gap-0.5">
+                                <span className="text-[9.5px] font-mono text-slate-400 uppercase tracking-wider">
+                                    {isVi ? 'MÔI TRƯỜNG LAB' : 'ENVIRONMENT'}
+                                </span>
+                                <span className="text-lg font-mono font-black text-amber-300">
+                                    {env.temp}°C
+                                </span>
+                                <span className="text-[10px] font-mono text-slate-400">
+                                    {env.pressure.toFixed(1)} atm {env.temp === 25 && env.pressure === 1 ? (isVi ? '(ĐKC)' : '(STP)') : ''}
+                                </span>
+                            </div>
+
+                            <div className="p-3 rounded-2xl bg-[#030b17]/90 border border-cyan-500/25 flex flex-col gap-0.5">
+                                <span className="text-[9.5px] font-mono text-slate-400 uppercase tracking-wider">
+                                    {isVi ? 'TỔNG THỂ TÍCH' : 'TOTAL VOLUME'}
+                                </span>
+                                <span className="text-lg font-mono font-black text-emerald-300">
+                                    {Math.round(containers.reduce((acc, v) => acc + (v.volume || 0), 0))} mL
+                                </span>
+                                <span className="text-[10px] font-mono text-slate-400">
+                                    {isVi ? 'Đóng băng thời gian thực' : 'Real-time state frozen'}
+                                </span>
+                            </div>
+                        </div>
+
+                        {/* Audio, Environment & Quick Jumps */}
+                        <div className="p-3.5 rounded-2xl bg-[#020813]/85 border border-cyan-900/50 flex flex-col gap-3">
+                            <div className="flex flex-wrap items-center justify-between gap-3">
+                                <div className="flex items-center gap-2.5">
+                                    <button
+                                        type="button"
+                                        onClick={() => {
+                                            audioManager.playClick();
+                                            const nextEnabled = lucyVoiceEngine.toggleEnabled();
+                                            setIsVoiceEnabled(nextEnabled);
+                                        }}
+                                        className={`px-3 py-1.5 rounded-xl border font-mono text-[10px] font-bold flex items-center gap-1.5 transition-all cursor-pointer active:scale-95 ${
+                                            isVoiceEnabled
+                                                ? 'bg-cyan-950/80 border-cyan-400 text-cyan-200'
+                                                : 'bg-slate-900 border-slate-700 text-slate-400'
+                                        }`}
+                                    >
+                                        <span>{isVoiceEnabled ? '🔊' : '🔇'}</span>
+                                        <span>{isVoiceEnabled ? (isVi ? 'GIỌNG LUCY: BẬT' : 'VOICE: ON') : (isVi ? 'GIỌNG LUCY: TẮT' : 'VOICE: OFF')}</span>
+                                    </button>
+                                    <div className="flex items-center gap-2 px-2.5 py-1.5 bg-[#050e1c] border border-cyan-900/60 rounded-xl">
+                                        <span className="text-[9.5px] font-mono text-slate-400 uppercase">
+                                            {isVi ? 'Âm lượng' : 'Vol'}
+                                        </span>
+                                        <input
+                                            type="range"
+                                            min="0"
+                                            max="100"
+                                            value={masterVolPercent}
+                                            onChange={e => {
+                                                const v = parseInt(e.target.value, 10);
+                                                setMasterVolPercent(v);
+                                                const norm = v / 100;
+                                                lucyVoiceEngine.setVolume(norm);
+                                                audioManager.setMasterVolume(norm);
+                                            }}
+                                            className="w-20 h-1.5 accent-cyan-400 bg-slate-800 rounded-lg cursor-pointer"
+                                        />
+                                        <span className="text-[10px] font-mono font-bold text-cyan-300 min-w-[30px] text-right">
+                                            {masterVolPercent}%
+                                        </span>
+                                    </div>
+                                </div>
+
+                                <button
+                                    type="button"
+                                    onClick={() => { audioManager.playClick(); setEnvTemp(25); setEnvPressure(1); }}
+                                    onMouseEnter={() => audioManager.playHover()}
+                                    className="px-3 py-1.5 rounded-xl bg-[#051224] hover:bg-cyan-950/80 border border-cyan-700/50 hover:border-cyan-400 text-[10px] font-mono font-bold text-cyan-200 transition-all cursor-pointer active:scale-95"
+                                >
+                                    {isVi ? '🌡️ Về ĐKC (25°C / 1a)' : '🌡️ Reset STP (25°C / 1a)'}
+                                </button>
+                            </div>
+
+                            <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-cyan-950/80">
+                                <span className="text-[9.5px] font-mono text-slate-400 uppercase mr-1">
+                                    {isVi ? 'Mở nhanh:' : 'Quick Jump:'}
+                                </span>
+                                <button
+                                    type="button"
+                                    onClick={() => { audioManager.playClick(); togglePause(); setIsCurriculumOpen(true); }}
+                                    className="px-2.5 py-1 rounded-lg bg-emerald-950/60 hover:bg-emerald-900/70 border border-emerald-500/40 text-[10px] font-mono font-bold text-emerald-200 cursor-pointer"
+                                >
+                                    {isVi ? '📚 Giáo Trình 8-12' : '📚 Academy (8-12)'}
+                                </button>
+                                <button
+                                    type="button"
+                                    onClick={() => { audioManager.playClick(); togglePause(); useSimulationStore.getState().setCalculatingMode(true); }}
+                                    className="px-2.5 py-1 rounded-lg bg-amber-950/60 hover:bg-amber-900/70 border border-amber-500/40 text-[10px] font-mono font-bold text-amber-200 cursor-pointer"
+                                >
+                                    {isVi ? '🧮 Công Thức' : '🧮 Formula Lab'}
+                                </button>
+                                <button
+                                    type="button"
+                                    onClick={() => { audioManager.playClick(); togglePause(); setIsCodexOpen(true); }}
+                                    className="px-2.5 py-1 rounded-lg bg-cyan-950/60 hover:bg-cyan-900/70 border border-cyan-500/40 text-[10px] font-mono font-bold text-cyan-200 cursor-pointer"
+                                >
+                                    {isVi ? '📖 Từ Điển Phản Ứng' : '📖 Reaction Codex'}
+                                </button>
+                            </div>
+                        </div>
+
+                        {/* Actions */}
+                        <div className="flex flex-col gap-2.5 pt-1">
+                            <button
+                                type="button"
+                                onClick={() => { audioManager.playClick(); togglePause(); }}
+                                onMouseEnter={() => audioManager.playHover()}
+                                className="relative overflow-hidden w-full py-3.5 bg-gradient-to-r from-emerald-500 via-cyan-500 to-blue-600 hover:from-emerald-400 hover:to-blue-500 rounded-2xl text-slate-950 font-mono font-black text-sm tracking-widest uppercase shadow-[0_0_25px_rgba(34,211,238,0.35)] transition-all active:scale-95 cursor-pointer flex items-center justify-center gap-2"
+                            >
+                                <span>▶</span>
+                                <span>{t('btnResume', language)}</span>
+                            </button>
+
+                            <div className="chemic-pause-actions-2">
+                                <button
+                                    type="button"
+                                    onClick={() => { audioManager.playClick(); flushAll(); togglePause(); }}
+                                    onMouseEnter={() => audioManager.playHover()}
+                                    className="py-2.5 px-3 bg-[#051222] hover:bg-amber-950/60 border border-cyan-800/60 hover:border-amber-400/70 rounded-xl text-cyan-200 hover:text-amber-200 font-mono font-bold text-xs tracking-wider uppercase transition-all active:scale-95 cursor-pointer flex items-center justify-center gap-1.5"
+                                >
+                                    <span>🧹</span>
+                                    <span>{isVi ? 'Làm Mới Bàn Lab' : 'Reset Vessels'}</span>
+                                </button>
+                                <button
+                                    type="button"
+                                    onClick={() => { audioManager.playClick(); setIsSettingsOpen(true); }}
+                                    onMouseEnter={() => audioManager.playHover()}
+                                    className="py-2.5 px-3 bg-[#051222] hover:bg-cyan-950/80 border border-cyan-800/60 hover:border-cyan-400 rounded-xl text-cyan-200 hover:text-white font-mono font-bold text-xs tracking-wider uppercase transition-all active:scale-95 cursor-pointer flex items-center justify-center gap-1.5"
+                                >
+                                    <span>⚙️</span>
+                                    <span>{isVi ? 'Cài Đặt AI' : 'AI Settings'}</span>
+                                </button>
+                            </div>
+
+                            <button
+                                type="button"
+                                onClick={() => { audioManager.playClick(); togglePause(); setAppState('MENU'); }}
+                                onMouseEnter={() => audioManager.playHover()}
+                                className="w-full py-2.5 bg-slate-900/90 hover:bg-rose-950/60 border border-slate-700 hover:border-rose-500/80 rounded-xl text-slate-300 hover:text-rose-200 transition-all font-mono font-bold text-xs tracking-wider uppercase active:scale-95 cursor-pointer flex items-center justify-center gap-2"
+                            >
+                                <span>↩</span>
+                                <span>{t('btnExitMenu', language)}</span>
+                            </button>
+                        </div>
                     </div>
                 </div>
             )}

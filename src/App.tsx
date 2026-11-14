@@ -28,17 +28,16 @@ function App() {
   return (
     <div className="w-screen h-screen relative bg-[#0b0f19] overflow-hidden flex flex-col font-sans">
       {appState === 'MENU' && <MainMenu />}
-      {appState === 'LOADING' && <LoadingScreen />}
 
-      {/* We always render LabCanvas but keep it hidden/behind if not in WORKBENCH to avoid recreation if needed, or we can conditionalize it.
-          For performance and clean state, conditional rendering is better. */}
-      {appState === 'WORKBENCH' && (
+      {/* Mount WORKBENCH engine live under LOADING so calibration is seamless */}
+      {(appState === 'WORKBENCH' || appState === 'LOADING') && (
         <>
           <LabCanvas />
           <UIOverlay />
           <ReactionPopup />
           <EducationalInsightModal />
           <Commlink />
+          {appState === 'LOADING' && <LoadingScreen />}
         </>
       )}
 

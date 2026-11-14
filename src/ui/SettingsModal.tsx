@@ -111,7 +111,7 @@ export default function SettingsModal({ onClose }: { onClose: () => void }) {
             }`}>
               {inputKey.trim() 
                 ? (isVi ? 'Khóa Người Dùng Tùy Chọn' : 'Custom User Key') 
-                : (isVi ? 'Khóa Mặc Định Của Hệ Thống' : 'Default System Key Active')}
+                : (isVi ? 'Cloud Gemini 2.5 (Miễn phí Key)' : 'Cloud Gemini 2.5 (Zero-Key)')}
             </span>
           </div>
 

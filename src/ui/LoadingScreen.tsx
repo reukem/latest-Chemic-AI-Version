@@ -1,5 +1,6 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { useSimulationStore } from '../engine/store';
+import { audioManager } from '../engine/AudioManager';
 import lucyFacePFP from '../assets/lucy_FACE_PFP_clean.png';
 
 const BOOT_PHRASES_EN = [
@@ -41,9 +42,18 @@ const LoadingScreen: React.FC = () => {
   const [phraseIndex, setPhraseIndex] = useState(0);
   const [typedText, setTypedText] = useState('');
   const [logHistory, setLogHistory] = useState<string[]>([]);
+  const [isExiting, setIsExiting] = useState(false);
 
   const bootPhrases = isVi ? BOOT_PHRASES_VI : BOOT_PHRASES_EN;
   const lucyQuote = isVi ? LUCY_QUOTES_VI[phraseIndex % LUCY_QUOTES_VI.length] : LUCY_QUOTES_EN[phraseIndex % LUCY_QUOTES_EN.length];
+
+  const finishLoading = useCallback(() => {
+    if (isExiting) return;
+    setIsExiting(true);
+    setTimeout(() => {
+      setAppState('WORKBENCH');
+    }, 260);
+  }, [isExiting, setAppState]);
 
   // Typewriter effect for current log line
   useEffect(() => {
@@ -58,16 +68,14 @@ const LoadingScreen: React.FC = () => {
       } else {
         clearInterval(interval);
       }
-    }, 22);
+    }, 14);
 
     return () => clearInterval(interval);
   }, [phraseIndex, bootPhrases]);
 
-  // Loading progress simulation
+  // Loading progress simulation with instant keyboard skip
   useEffect(() => {
-    const duration = 4800;
-    const interval = 40;
-    const steps = duration / interval;
+    const steps = 64;
     let currentStep = 0;
 
     const phraseSwitchInterval = setInterval(() => {
@@ -79,7 +87,7 @@ const LoadingScreen: React.FC = () => {
         }
         return prev;
       });
-    }, 780);
+    }, 380);
 
     const timer = setInterval(() => {
       currentStep++;
@@ -89,25 +97,40 @@ const LoadingScreen: React.FC = () => {
       if (currentStep >= steps) {
         clearInterval(timer);
         clearInterval(phraseSwitchInterval);
-        setTimeout(() => {
-          setAppState('WORKBENCH');
-        }, 400);
+        finishLoading();
       }
-    }, interval);
+    }, 32);
 
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        finishLoading();
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
     return () => {
       clearInterval(timer);
       clearInterval(phraseSwitchInterval);
+      window.removeEventListener('keydown', handleKeyDown);
     };
-  }, [setAppState, bootPhrases]);
+  }, [bootPhrases, finishLoading]);
 
   return (
-    <div className="absolute inset-0 z-50 flex flex-col items-center justify-between bg-gradient-to-b from-[#020612] via-[#040b1a] to-[#010308] text-cyan-300 font-sans select-none overflow-hidden p-6 md:p-10">
+    <div
+      style={{
+        zIndex: 300,
+        background: 'radial-gradient(circle at 50% 48%, rgba(2,10,24,0.44) 0%, rgba(1,4,12,0.86) 100%)',
+        backdropFilter: 'blur(7px)',
+        WebkitBackdropFilter: 'blur(7px)'
+      }}
+      className={`fixed inset-0 flex flex-col items-center justify-between text-cyan-300 font-sans select-none overflow-hidden p-6 md:p-10 transition-all duration-300 ${
+        isExiting ? 'opacity-0 scale-105 pointer-events-none' : 'opacity-100 scale-100 pointer-events-auto'
+      }`}
+    >
       
       {/* Ambient Cyber Nebulae & Radial Glows */}
       <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[700px] bg-cyan-500/10 rounded-full blur-[120px] pointer-events-none" />
-      <div className="absolute bottom-10 right-10 w-[450px] h-[450px] bg-blue-600/10 rounded-full blur-[100px] pointer-events-none" />
-      <div className="absolute top-10 left-10 w-[350px] h-[350px] bg-emerald-500/5 rounded-full blur-[90px] pointer-events-none" />
 
       {/* Cyberpunk Grid Overlay */}
       <div 
@@ -119,75 +142,78 @@ const LoadingScreen: React.FC = () => {
       />
 
       {/* Top Header Status Ribbon */}
-      <div className="relative z-10 w-full flex items-center justify-between border-b border-cyan-950/80 pb-4">
+      <div className="relative z-10 w-full flex items-center justify-between border-b border-cyan-500/20 pb-4">
         <div className="flex items-center gap-3">
-          <div className="w-2.5 h-2.5 rounded-full bg-cyan-400 shadow-[0_0_10px_#22d3ee] animate-pulse" />
-          <span className="font-mono font-black text-sm tracking-[0.25em] uppercase">
+          <div className="w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-[0_0_10px_#34d399] animate-pulse" />
+          <span className="font-mono font-black text-sm tracking-[0.22em] uppercase">
             <span className="chemic-gradient-cycle">
               CHEMIC-AI
             </span>{' '}
-            <span className="text-cyan-400 font-normal">// QUANTUM RESEARCH MATRIX</span>
+            <span className="text-cyan-300 font-normal">
+              {isVi ? '// HIỆU CHUẨN BÀN THÍ NGHIỆM 3D' : '// LIVE WORKBENCH CALIBRATION'}
+            </span>
           </span>
         </div>
 
-        <div className="hidden sm:flex items-center gap-4 text-[10px] font-mono text-slate-400">
-          <span className="px-2.5 py-1 rounded-lg bg-cyan-950/50 border border-cyan-900/60">
-            NODE: <span className="text-cyan-300 font-bold">GEMINI 2.5 CORE</span>
+        <div className="flex items-center gap-2.5 text-[10px] font-mono">
+          <span className="hidden sm:inline-block px-2.5 py-1 rounded-lg bg-emerald-950/60 border border-emerald-500/40 text-emerald-300 font-bold">
+            {isVi ? '3D LAB: ĐANG CHẠY NỀN' : '3D ENGINE: MOUNTED LIVE'}
           </span>
-          <span className="px-2.5 py-1 rounded-lg bg-emerald-950/40 border border-emerald-900/60 text-emerald-400 font-bold">
-            {isVi ? 'HỆ THỐNG: HOẠT ĐỘNG' : 'STATUS: ONLINE'}
-          </span>
+          <button
+            type="button"
+            onClick={() => { audioManager.playClick(); finishLoading(); }}
+            onMouseEnter={() => audioManager.playHover()}
+            className="px-3 py-1.5 rounded-xl bg-cyan-950/80 hover:bg-cyan-500/25 border border-cyan-400/60 hover:border-cyan-200 text-cyan-200 hover:text-white font-bold uppercase tracking-wider transition-all active:scale-95 cursor-pointer flex items-center gap-1.5 shadow-[0_0_15px_rgba(34,211,238,0.2)]"
+          >
+            <span>{isVi ? 'VÀO LAB NGAY' : 'ENTER LAB NOW'}</span>
+            <span>→</span>
+          </button>
         </div>
       </div>
 
       {/* Center Stage: Holographic Particle Accelerator Core */}
       <div className="relative z-10 flex flex-col items-center justify-center my-auto">
         {/* Quantum Orbital Gyroscope */}
-        <div className="relative w-72 h-72 md:w-80 md:h-80 flex items-center justify-center">
+        <div className="relative w-64 h-64 md:w-72 md:h-72 flex items-center justify-center">
           
           {/* Outer Compass Reticle */}
-          <div className="absolute inset-0 rounded-full border border-cyan-500/20 border-dashed animate-[spin_20s_linear_infinite]" />
+          <div className="absolute inset-0 rounded-full border border-cyan-400/25 border-dashed animate-[spin_20s_linear_infinite]" />
           
           {/* Reticle Angle Marks */}
-          <div className="absolute -top-3 text-[9px] font-mono text-cyan-400/60 tracking-widest">000°</div>
-          <div className="absolute -bottom-3 text-[9px] font-mono text-cyan-400/60 tracking-widest">180°</div>
-          <div className="absolute -left-5 text-[9px] font-mono text-cyan-400/60 tracking-widest">270°</div>
-          <div className="absolute -right-5 text-[9px] font-mono text-cyan-400/60 tracking-widest">090°</div>
+          <div className="absolute -top-3 text-[9px] font-mono text-cyan-400/70 tracking-widest">000°</div>
+          <div className="absolute -bottom-3 text-[9px] font-mono text-cyan-400/70 tracking-widest">180°</div>
 
           {/* Dynamic 3D Orbital Rings */}
-          <div className="absolute inset-4 rounded-full border-2 border-t-cyan-400 border-r-transparent border-b-blue-600 border-l-transparent animate-[spin_3.5s_linear_infinite] shadow-[0_0_25px_rgba(34,211,238,0.3)]" />
-          <div className="absolute inset-10 rounded-full border-2 border-r-cyan-300 border-b-transparent border-l-indigo-500 border-t-transparent animate-[spin_4.5s_linear_infinite_reverse]" />
-          <div className="absolute inset-16 rounded-full border border-cyan-400/40 border-dashed animate-[spin_7s_linear_infinite]" />
-          
-          {/* Inner Glowing Atomic Core */}
-          <div className="absolute w-28 h-28 bg-gradient-to-br from-cyan-500/20 to-blue-600/20 rounded-full blur-xl animate-pulse" />
+          <div className="absolute inset-4 rounded-full border-2 border-t-cyan-400 border-r-transparent border-b-emerald-400 border-l-transparent animate-[spin_2.4s_linear_infinite] shadow-[0_0_25px_rgba(34,211,238,0.3)]" />
+          <div className="absolute inset-9 rounded-full border-2 border-r-cyan-300 border-b-transparent border-l-indigo-500 border-t-transparent animate-[spin_3.2s_linear_infinite_reverse]" />
+          <div className="absolute inset-14 rounded-full border border-cyan-400/40 border-dashed animate-[spin_6s_linear_infinite]" />
           
           {/* Center Digital Percentage Readout */}
           <div className="absolute flex flex-col items-center justify-center select-none">
-            <span className="text-5xl md:text-6xl font-black font-mono tracking-tight text-transparent bg-clip-text bg-gradient-to-b from-white via-cyan-100 to-cyan-400 drop-shadow-[0_0_20px_rgba(34,211,238,0.8)]">
-              {Math.floor(progress)}<span className="text-2xl md:text-3xl text-cyan-400 font-sans font-light">%</span>
+            <span className="text-5xl font-black font-mono tracking-tight text-transparent bg-clip-text bg-gradient-to-b from-white via-cyan-100 to-cyan-400 drop-shadow-[0_0_20px_rgba(34,211,238,0.85)]">
+              {Math.floor(progress)}<span className="text-2xl text-cyan-400 font-sans font-light">%</span>
             </span>
-            <span className="text-[9px] md:text-[10px] font-mono tracking-[0.3em] text-cyan-300/80 mt-1 uppercase font-bold">
-              {isVi ? 'ĐANG KHỞI ĐỘNG' : 'SYSTEM BOOT'}
+            <span className="text-[9px] font-mono tracking-[0.25em] text-emerald-300 mt-1 uppercase font-bold">
+              {isVi ? 'ĐỒNG BỘ VẬT LÝ' : 'CALIBRATING'}
             </span>
           </div>
         </div>
 
         {/* Futuristic Glowing Progress Bar */}
-        <div className="w-72 sm:w-96 md:w-[480px] mt-6 flex flex-col gap-2">
-          <div className="h-2 w-full bg-[#030914] border border-cyan-900/60 rounded-full overflow-hidden p-0.5 shadow-inner">
+        <div className="w-72 sm:w-96 md:w-[460px] mt-5 flex flex-col gap-2">
+          <div className="h-2 w-full bg-[#030914]/90 border border-cyan-500/40 rounded-full overflow-hidden p-0.5 shadow-inner">
             <div
-              className="h-full bg-gradient-to-r from-blue-600 via-cyan-400 to-emerald-400 rounded-full shadow-[0_0_15px_#22d3ee] transition-all duration-75"
+              className="h-full bg-gradient-to-r from-emerald-400 via-cyan-400 to-blue-500 rounded-full shadow-[0_0_12px_#22d3ee] transition-all duration-100"
               style={{ width: `${progress}%` }}
             />
           </div>
 
-          <div className="flex justify-between items-center text-[10px] font-mono text-slate-400 px-1">
-            <span className="text-cyan-400/80">
-              {isVi ? 'TIẾN TRÌNH KHỞI TẠO' : 'INITIALIZING QUANTUM WORKBENCH'}
+          <div className="flex justify-between items-center text-[10px] font-mono text-cyan-300/80 uppercase tracking-widest">
+            <span>
+              {isVi ? 'ĐANG KHỞI TẠO CỐC THỦY TINH & CẢM BIẾN...' : 'CALIBRATING GLASSWARE & SENSORS...'}
             </span>
-            <span className="font-bold text-cyan-300">
-              {Math.floor(progress)} / 100
+            <span className="font-bold text-white">
+              {Math.floor(progress)}%
             </span>
           </div>
         </div>
@@ -197,7 +223,7 @@ const LoadingScreen: React.FC = () => {
       <div className="relative z-10 w-full max-w-5xl grid grid-cols-1 lg:grid-cols-12 gap-4">
         
         {/* Left: Holographic AI Assistant Comms Capsule */}
-        <div className="lg:col-span-5 bg-[#030a16]/80 backdrop-blur-2xl border border-cyan-500/30 rounded-2xl p-4 shadow-[0_0_30px_rgba(0,0,0,0.6)] flex items-center gap-4">
+        <div className="lg:col-span-5 bg-[#030a16]/85 backdrop-blur-2xl border border-cyan-500/35 rounded-2xl p-4 shadow-[0_0_30px_rgba(0,0,0,0.65)] flex items-center gap-4">
           <div className="relative shrink-0">
             <img 
               src={lucyFacePFP} 
@@ -223,7 +249,7 @@ const LoadingScreen: React.FC = () => {
         </div>
 
         {/* Right: Cyber Boot Diagnostic Console */}
-        <div className="lg:col-span-7 bg-[#020813]/85 backdrop-blur-2xl border border-cyan-500/30 rounded-2xl overflow-hidden shadow-[0_0_30px_rgba(0,0,0,0.6)] flex flex-col justify-between h-28 md:h-28">
+        <div className="lg:col-span-7 bg-[#020813]/90 backdrop-blur-2xl border border-cyan-500/35 rounded-2xl overflow-hidden shadow-[0_0_30px_rgba(0,0,0,0.65)] flex flex-col justify-between h-24">
           {/* Terminal Title Bar */}
           <div className="px-4 py-1.5 bg-[#030d1e] border-b border-cyan-950 flex items-center justify-between">
             <div className="flex items-center gap-2">
@@ -233,16 +259,16 @@ const LoadingScreen: React.FC = () => {
                 <div className="w-2 h-2 rounded-full bg-emerald-500/80" />
               </div>
               <span className="text-[9px] font-mono text-cyan-400 tracking-[0.2em] uppercase font-bold">
-                {isVi ? 'NHẬT KÝ KHỞI ĐỘNG HỆ THỐNG' : 'SYSTEM BOOT SEQUENCE LOG'}
+                {isVi ? 'NHẬT KÝ ĐỒNG BỘ MÔ PHỎNG' : 'SIMULATION CALIBRATION LOG'}
               </span>
             </div>
-            <span className="text-[9px] font-mono text-slate-500">TTY-1 // 60 FPS</span>
+            <span className="text-[9px] font-mono text-slate-400">{isVi ? 'ESC để bỏ qua' : 'ESC to skip'}</span>
           </div>
 
           {/* Terminal Log Lines */}
-          <div className="p-3 font-mono text-xs flex flex-col justify-end gap-1 overflow-hidden">
-            {logHistory.slice(-2).map((log, idx) => (
-              <div key={idx} className="text-cyan-500/50 truncate text-[11px]">
+          <div className="p-2.5 font-mono text-xs flex flex-col justify-end gap-1 overflow-hidden">
+            {logHistory.slice(-1).map((log, idx) => (
+              <div key={idx} className="text-cyan-500/55 truncate text-[10.5px]">
                 {log}
               </div>
             ))}

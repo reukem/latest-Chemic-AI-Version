@@ -292,21 +292,12 @@ const CanvasParticles: React.FC = () => {
     };
 
     const buildGridSheetData = (startElemIdx: number) => {
-      const cols = 4;
-      const rows = 3;
-      const cells = [];
-      for (let r = 0; r < rows; r++) {
-        for (let c = 0; c < cols; c++) {
-          // Step across periodic periods (+1 across columns, +18 across rows like real periodic groups)
-          const eIdx = (startElemIdx + c + r * 18) % ELEMENT_TILES.length;
-          const isHighlighted = (r === 1 && c === 1) || (r === 2 && c === 2);
-          cells.push({
-            tile: ELEMENT_TILES[eIdx],
-            isHighlighted
-          });
-        }
-      }
-      return { cols, rows, cells };
+      const tile = ELEMENT_TILES[startElemIdx % ELEMENT_TILES.length];
+      return {
+        cols: 1,
+        rows: 1,
+        cells: [{ tile, isHighlighted: true }]
+      };
     };
 
     const initField = () => {
@@ -345,14 +336,18 @@ const CanvasParticles: React.FC = () => {
       }
 
       // 0B-1. 3D Receding Periodic Table Grid Walls (Breaking Bad Intro 00:02-00:06 Multi-Cell Lattice)
-      const numGridSheets = 3;
+      const numGridSheets = 7;
       const sheetZMin = 0.55;
       const sheetZMax = 4.15;
       const sheetZSpan = sheetZMax - sheetZMin;
       const sheetAnchors = [
-        { nx: -0.28, ny: -0.18 },
-        { nx: 0.22, ny: 0.16 },
-        { nx: -0.04, ny: -0.04 }
+        { nx: -0.38, ny: -0.22 },
+        { nx: 0.32, ny: -0.28 },
+        { nx: 0.24, ny: 0.18 },
+        { nx: -0.26, ny: 0.24 },
+        { nx: -0.08, ny: -0.35 },
+        { nx: 0.42, ny: 0.05 },
+        { nx: -0.42, ny: 0.08 }
       ];
       for (let s = 0; s < numGridSheets; s++) {
         const sheetData = buildGridSheetData(seqGridStartCursor);
@@ -1317,41 +1312,29 @@ const MainMenu: React.FC = () => {
       </div>
 
       {/* Smart Command & Settings Header Dock */}
-      <div className="absolute top-6 right-6 z-[100] flex items-center gap-3">
+      <div style={{ top: '22px', right: '24px' }} className="absolute top-6 right-6 z-[100] flex items-center gap-2.5">
         {/* Sleek Dual Segmented Language Toggle */}
         <LanguageToggle variant="segmented" />
 
         {/* Status Pill Indicator */}
-        {!customApiKey ? (
-          <button
-            onClick={() => { audioManager.playClick(); setIsSettingsOpen(true); }}
-            onMouseEnter={() => audioManager.playHover()}
-            className="flex items-center gap-2 px-3.5 py-2 rounded-2xl bg-gradient-to-r from-rose-950/80 to-red-950/80 border border-rose-500/60 hover:border-rose-400 text-rose-300 hover:text-white font-mono text-[10px] font-bold tracking-wider uppercase backdrop-blur-xl shadow-[0_0_20px_rgba(244,63,94,0.3)] hover:shadow-[0_0_25px_rgba(244,63,94,0.5)] transition-all cursor-pointer group active:scale-95"
-          >
-            <span className="w-2 h-2 rounded-full bg-rose-400 shadow-[0_0_8px_#f43f5e] animate-ping" />
-            <span>&lt; {isVi ? 'CẤU HÌNH API' : 'API SETUP'}</span>
-          </button>
-        ) : (
-          <div className="flex items-center gap-2 px-3.5 py-2 rounded-2xl bg-[#040e1c]/90 border border-cyan-800/60 text-cyan-300 font-mono text-[10px] font-bold tracking-wider uppercase backdrop-blur-xl shadow-md">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 shadow-[0_0_6px_#34d399] animate-pulse" />
-            <span>{isVi ? 'API HOẠT ĐỘNG' : 'API READY'}</span>
-          </div>
-        )}
+        <button
+          type="button"
+          onClick={() => { audioManager.playClick(); setIsSettingsOpen(true); }}
+          onMouseEnter={() => audioManager.playHover()}
+          className="flex items-center gap-2 px-3.5 py-2 rounded-2xl bg-[#041222]/90 hover:bg-emerald-950/80 border border-emerald-500/45 hover:border-emerald-300 text-emerald-300 hover:text-white font-mono text-[10px] font-bold tracking-wider uppercase backdrop-blur-xl shadow-[0_0_18px_rgba(16,185,129,0.2)] transition-all cursor-pointer active:scale-95"
+          title={isVi ? 'Cấu hình AI & Khóa tùy chọn' : 'AI Engine Status & Optional Key'}
+        >
+          <span className="w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399] animate-pulse" />
+          <span>{customApiKey ? (isVi ? 'KEY TÙY CHỌN' : 'CUSTOM KEY') : 'CLOUD GEMINI 2.5'}</span>
+        </button>
 
         {/* The Cyber Gear Button */}
         <button 
           onClick={() => { audioManager.playClick(); setIsSettingsOpen(true); }}
           onMouseEnter={() => audioManager.playHover()}
-          className="relative w-11 h-11 bg-[#050e1c]/90 hover:bg-cyan-950/70 border border-cyan-500/40 hover:border-cyan-400 rounded-2xl transition-all group shadow-[0_0_20px_rgba(0,0,0,0.6)] hover:shadow-[0_0_25px_rgba(34,211,238,0.35)] flex items-center justify-center cursor-pointer active:scale-95 backdrop-blur-xl"
+          className="relative w-10 h-10 bg-[#050e1c]/90 hover:bg-cyan-950/70 border border-cyan-500/40 hover:border-cyan-400 rounded-2xl transition-all group shadow-[0_0_20px_rgba(0,0,0,0.6)] hover:shadow-[0_0_25px_rgba(34,211,238,0.35)] flex items-center justify-center cursor-pointer active:scale-95 backdrop-blur-xl"
           title={isVi ? 'Cài đặt hệ thống' : 'System Configuration'}
         >
-          {!customApiKey && (
-            <span className="absolute -top-1 -right-1 flex h-3 w-3">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-400 opacity-75" />
-              <span className="relative inline-flex rounded-full h-3 w-3 bg-rose-500 border-2 border-[#050e1c] shadow-[0_0_8px_#f43f5e]" />
-            </span>
-          )}
-          
           <svg className="w-5 h-5 text-slate-300 group-hover:text-cyan-300 group-hover:rotate-90 transition-all duration-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
@@ -1415,7 +1398,7 @@ const MainMenu: React.FC = () => {
             exit={{ opacity: 0, y: -10, scale: 0.96 }}
             transition={{ duration: 0.25, ease: 'easeOut' }}
             style={{ position: 'absolute' }}
-            className="scifi-hud-card absolute bottom-[31%] right-[47%] xl:right-[51%] w-[455px] xl:w-[485px] max-w-[90vw] bg-gradient-to-br from-[#06182c]/96 via-[#040f20]/96 to-[#09081c]/98 border-2 border-cyan-400/55 p-5 rounded-3xl backdrop-blur-2xl shadow-[0_15px_55px_rgba(0,0,0,0.92),0_0_35px_rgba(16,185,129,0.22)] z-50 overflow-visible pointer-events-auto"
+            className="scifi-hud-card chemic-lucy-card-pos bg-gradient-to-br from-[#06182c]/96 via-[#040f20]/96 to-[#09081c]/98 border-2 border-cyan-400/55 p-4 rounded-3xl backdrop-blur-2xl shadow-[0_15px_55px_rgba(0,0,0,0.92),0_0_35px_rgba(16,185,129,0.22)] z-50 overflow-visible pointer-events-auto"
           >
             {/* Top Prismatic Chemical Spectrum Ribbon */}
             <div className="absolute top-0 left-5 right-5 h-[3px] rounded-full bg-gradient-to-r from-emerald-400 via-cyan-400 via-purple-400 to-amber-400 shadow-[0_0_12px_rgba(52,211,153,0.8)]" />
@@ -1489,426 +1472,342 @@ const MainMenu: React.FC = () => {
                   <span className={`ml-1 inline-block w-1.5 h-3.5 bg-emerald-400 align-middle ${isTyping ? 'animate-pulse' : 'animate-bounce'}`} />
                 </p>
               </div>
-
-              {/* Interactive Quick-Topic Chips inside Main Menu Chat */}
-              <div className="flex flex-wrap items-center gap-1.5 pt-1">
-                <button
-                  type="button"
-                  onClick={(e) => { e.stopPropagation(); audioManager.playClick(); setCurrentMode('topic_colors'); }}
-                  className={`px-2.5 py-1 rounded-xl font-mono text-[10px] font-bold tracking-wider transition-all cursor-pointer border ${
-                    currentMode === 'topic_colors'
-                      ? 'bg-pink-500/25 border-pink-400 text-pink-200 shadow-[0_0_12px_rgba(236,72,153,0.35)]'
-                      : 'bg-pink-950/40 hover:bg-pink-900/50 border-pink-500/35 text-pink-300'
-                  }`}
-                >
-                  🎨 {isVi ? 'Sắc Màu Hóa Học' : 'Color Chemistry'}
-                </button>
-                <button
-                  type="button"
-                  onClick={(e) => { e.stopPropagation(); audioManager.playClick(); setCurrentMode('topic_secret'); }}
-                  className={`px-2.5 py-1 rounded-xl font-mono text-[10px] font-bold tracking-wider transition-all cursor-pointer border ${
-                    currentMode === 'topic_secret'
-                      ? 'bg-amber-500/25 border-amber-400 text-amber-200 shadow-[0_0_12px_rgba(245,158,11,0.35)]'
-                      : 'bg-amber-950/40 hover:bg-amber-900/50 border-amber-500/35 text-amber-300'
-                  }`}
-                >
-                  ✨ {isVi ? 'Bí Mật Lab' : 'Lab Secret'}
-                </button>
-                <button
-                  type="button"
-                  onClick={(e) => { e.stopPropagation(); audioManager.playClick(); setCurrentMode('topic_quiz'); }}
-                  className={`px-2.5 py-1 rounded-xl font-mono text-[10px] font-bold tracking-wider transition-all cursor-pointer border ${
-                    currentMode === 'topic_quiz'
-                      ? 'bg-emerald-500/25 border-emerald-400 text-emerald-200 shadow-[0_0_12px_rgba(16,185,129,0.35)]'
-                      : 'bg-emerald-950/40 hover:bg-emerald-900/50 border-emerald-500/35 text-emerald-300'
-                  }`}
-                >
-                  ⚡ {isVi ? 'Đố Vui' : 'Pop Quiz'}
-                </button>
-                <button
-                  type="button"
-                  onClick={(e) => { e.stopPropagation(); handleLucyInteraction(); }}
-                  className="px-2.5 py-1 rounded-xl font-mono text-[10px] font-bold tracking-wider bg-purple-950/40 hover:bg-purple-900/55 border border-purple-500/35 hover:border-purple-400 text-purple-200 transition-all cursor-pointer"
-                >
-                  🦊 {isVi ? 'Chọc Lucy' : 'Poke Lucy'}
-                </button>
-              </div>
             </div>
           </motion.div>
         </AnimatePresence>
       </motion.div>
 
       {/* Main Menu Left Stage UI - Anchored to the Left and Scaled Up */}
-      <div className="z-30 w-full flex flex-col justify-center h-full pl-6 md:pl-10 lg:pl-14 pointer-events-none relative overflow-y-auto max-h-screen py-6 custom-scrollbar">
+      <div className="z-30 w-full flex flex-col justify-center h-full pl-6 md:pl-10 lg:pl-14 pr-4 pointer-events-none relative overflow-y-auto max-h-screen chemic-menu-scroller custom-scrollbar">
         <motion.div 
-          initial={{ opacity: 0, x: -40 }}
+          initial={{ opacity: 0, x: -36 }}
           animate={{ opacity: 1, x: 0 }}
-          transition={{ duration: 0.7, ease: "easeOut" }}
-          className="w-full max-w-[530px] xl:max-w-[570px] pointer-events-auto flex flex-col gap-3 md:gap-3.5 my-auto"
+          transition={{ duration: 0.6, ease: "easeOut" }}
+          style={{ maxWidth: '585px' }}
+          className="w-full pointer-events-auto flex flex-col gap-3 my-auto"
         >
           {/* Futuristic AAA Holographic Title Plate - Refined Sci-Fi */}
-          <div className="scifi-hud-card relative p-6 md:p-6.5 rounded-3xl bg-gradient-to-b from-[#051122]/95 via-[#020914]/95 to-[#01040a]/98 backdrop-blur-2xl border-2 border-cyan-500/35 shadow-[0_0_50px_rgba(0,0,0,0.92)] overflow-hidden group">
+          <div className="scifi-hud-card relative p-5 rounded-3xl bg-gradient-to-b from-[#051122]/95 via-[#020914]/95 to-[#01040a]/98 backdrop-blur-2xl border-2 border-cyan-500/35 shadow-[0_0_50px_rgba(0,0,0,0.92)] overflow-hidden group">
             {/* Ambient cyber grid watermark & glowing flare */}
             <div className="absolute inset-0 bg-[linear-gradient(to_right,rgba(6,182,212,0.04)_1px,transparent_1px),linear-gradient(to_bottom,rgba(6,182,212,0.04)_1px,transparent_1px)] bg-[size:22px_22px] pointer-events-none" />
             <div className="absolute -top-16 -right-16 w-52 h-52 bg-cyan-500/15 rounded-full blur-[55px] group-hover:bg-cyan-400/25 transition-colors duration-500 pointer-events-none" />
 
             <div className="relative z-10">
-              {/* Brand Logo & Wordmark */}
-              <ChemicLogo size="hero" isVi={isVi} />
-
-              <div className="flex items-center gap-2.5 mt-3.5">
-                <div className="inline-flex items-center gap-1.5 bg-cyan-950/70 border border-cyan-500/40 px-3 py-1 rounded-xl text-cyan-300 font-mono text-[11px] tracking-wider uppercase shadow-[0_0_12px_rgba(34,211,238,0.2)]">
-                  <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-ping" />
-                  <span>{isVi ? 'MÔ PHỎNG THỰC TẾ' : 'QUANTUM ENGINE'}</span>
-                </div>
-                <div className="inline-flex items-center gap-1.5 bg-slate-900/80 border border-cyan-800/40 px-3 py-1 rounded-xl text-slate-300 font-mono text-[11px] tracking-wider uppercase">
-                  <span className="text-cyan-400 font-bold">✓</span>
-                  <span>IUPAC 118 REAGENTS</span>
+              {/* Brand Logo & Wordmark + Compact Profile/Status */}
+              <div className="flex items-start justify-between gap-3 flex-wrap">
+                <ChemicLogo size="hero" isVi={isVi} />
+                <div className="flex flex-col items-end gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => { audioManager.playClick(); setProfileOpen(true); }}
+                    onMouseEnter={() => audioManager.playHover()}
+                    className="flex items-center gap-2 px-3 py-1 rounded-xl bg-[#030914]/90 hover:bg-[#07152b] border border-cyan-700/60 hover:border-cyan-400 text-slate-200 hover:text-white text-[11px] font-mono font-bold tracking-wider uppercase transition-all active:scale-95 cursor-pointer"
+                    title={isVi ? 'Hồ sơ học sinh' : 'Student Profile'}
+                  >
+                    <img src={googleUser.picture} alt="Avatar" className="w-4 h-4 rounded-full border border-cyan-400" />
+                    <span className="truncate max-w-[90px]">{googleUser.name.split(' ')[0]}</span>
+                  </button>
+                  <div className="flex items-center gap-1.5">
+                    <span className="inline-flex items-center gap-1 bg-cyan-950/70 border border-cyan-500/40 px-2 py-0.5 rounded-lg text-cyan-300 font-mono text-[9.5px] font-bold uppercase">
+                      <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-ping" />
+                      {isVi ? 'LƯỢNG TỬ 3D' : 'QUANTUM 3D'}
+                    </span>
+                    <span className="inline-flex items-center bg-slate-900/80 border border-cyan-800/40 px-2 py-0.5 rounded-lg text-slate-300 font-mono text-[9.5px] font-bold uppercase">
+                      118 IUPAC
+                    </span>
+                  </div>
                 </div>
               </div>
 
-              {/* Refined Sci-Fi Action Bar with Bespoke SVG Vector Icons */}
-              <div className="flex flex-wrap items-center gap-2 mt-3.5 pt-3 border-t border-cyan-900/40">
-                <button
-                  type="button"
-                  onClick={() => { audioManager.playClick(); setScannerOpen(true); }}
-                  onMouseEnter={() => audioManager.playHover()}
-                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#041220]/80 hover:bg-cyan-950/90 border border-cyan-500/35 hover:border-cyan-300 text-cyan-200 text-[11px] font-mono font-bold tracking-wider uppercase transition-all shadow-[0_0_15px_rgba(34,211,238,0.15)] active:scale-95 cursor-pointer"
-                  title={isVi ? 'Quét đề bài Hóa học với Gemini 2.5 Flash' : 'Scan homework with Gemini 2.5 Flash'}
-                >
-                  <svg className="w-3.5 h-3.5 text-cyan-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2" />
-                    <circle cx="12" cy="12" r="3" />
-                  </svg>
-                  <span>{isVi ? 'QUÉT ĐỀ (GEMINI)' : 'GEMINI VISION'}</span>
-                </button>
+              {/* Refined Sci-Fi Quick Lab Instruments Bar */}
+              <div className="mt-3.5 pt-3 border-t border-cyan-900/40">
+                <div className="flex items-center justify-between mb-2">
+                  <span className="text-[9.5px] font-mono font-bold tracking-[0.2em] text-cyan-400/80 uppercase">
+                    {isVi ? 'CÔNG CỤ PHÒNG LAB NHANH' : 'QUICK LAB INSTRUMENTS'}
+                  </span>
+                  <span className="text-[9.5px] font-mono text-emerald-400/90">
+                    {isVi ? '● GEMINI 2.5 TRỰC TUYẾN' : '● ZERO-KEY AI READY'}
+                  </span>
+                </div>
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => { audioManager.playClick(); setScannerOpen(true); }}
+                    onMouseEnter={() => audioManager.playHover()}
+                    className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-[#041220]/85 hover:bg-cyan-950/90 border border-cyan-500/35 hover:border-cyan-300 text-cyan-200 text-[10.5px] font-mono font-bold tracking-wider uppercase transition-all shadow-[0_0_12px_rgba(34,211,238,0.12)] active:scale-95 cursor-pointer"
+                    title={isVi ? 'Quét đề bài Hóa học với Gemini 2.5' : 'Scan homework with Gemini 2.5'}
+                  >
+                    <svg className="w-3.5 h-3.5 text-cyan-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2" />
+                      <circle cx="12" cy="12" r="3" />
+                    </svg>
+                    <span>{isVi ? 'QUÉT ĐỀ' : 'VISION AI'}</span>
+                  </button>
 
-                <button
-                  type="button"
-                  onClick={() => { audioManager.playClick(); setReportOpen(true); }}
-                  onMouseEnter={() => audioManager.playHover()}
-                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#041220]/80 hover:bg-blue-950/90 border border-blue-500/35 hover:border-blue-300 text-blue-200 text-[11px] font-mono font-bold tracking-wider uppercase transition-all shadow-[0_0_15px_rgba(59,130,246,0.15)] active:scale-95 cursor-pointer"
-                  title={isVi ? 'Xem & Xuất báo cáo thực nghiệm Google Docs' : 'View & Export Google Docs Lab Report'}
-                >
-                  <svg className="w-3.5 h-3.5 text-blue-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-                    <polyline points="14 2 14 8 20 8" />
-                    <line x1="16" y1="13" x2="8" y2="13" />
-                    <line x1="16" y1="17" x2="8" y2="17" />
-                  </svg>
-                  <span>{isVi ? 'BÁO CÁO (DOCS)' : 'LAB REPORT'}</span>
-                </button>
+                  <button
+                    type="button"
+                    onClick={() => { audioManager.playClick(); setReportOpen(true); }}
+                    onMouseEnter={() => audioManager.playHover()}
+                    className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-[#041220]/85 hover:bg-blue-950/90 border border-blue-500/35 hover:border-blue-300 text-blue-200 text-[10.5px] font-mono font-bold tracking-wider uppercase transition-all shadow-[0_0_12px_rgba(59,130,246,0.12)] active:scale-95 cursor-pointer"
+                    title={isVi ? 'Xem & Xuất báo cáo thực nghiệm Google Docs' : 'View & Export Lab Report'}
+                  >
+                    <svg className="w-3.5 h-3.5 text-blue-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                      <polyline points="14 2 14 8 20 8" />
+                      <line x1="16" y1="13" x2="8" y2="13" />
+                      <line x1="16" y1="17" x2="8" y2="17" />
+                    </svg>
+                    <span>{isVi ? 'BÁO CÁO' : 'REPORT'}</span>
+                  </button>
 
-                <button
-                  type="button"
-                  onClick={() => { audioManager.playClick(); setProfileOpen(true); }}
-                  onMouseEnter={() => audioManager.playHover()}
-                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#030914] hover:bg-[#07152b] border border-cyan-800 text-slate-300 hover:text-white text-[11px] font-mono font-bold tracking-wider uppercase transition-all active:scale-95 cursor-pointer"
-                  title={isVi ? 'Hồ sơ học sinh' : 'Student Profile'}
-                >
-                  <img src={googleUser.picture} alt="Avatar" className="w-4 h-4 rounded-full border border-cyan-400" />
-                  <span className="truncate max-w-[85px]">{googleUser.name.split(' ')[0]}</span>
-                </button>
+                  <button
+                    type="button"
+                    onClick={() => { audioManager.playClick(); setFlameOpen(true); }}
+                    onMouseEnter={() => audioManager.playHover()}
+                    className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-[#041220]/85 hover:bg-amber-950/90 border border-amber-500/35 hover:border-amber-300 text-amber-200 text-[10.5px] font-mono font-bold tracking-wider uppercase transition-all shadow-[0_0_12px_rgba(245,158,11,0.12)] active:scale-95 cursor-pointer"
+                    title={isVi ? 'Đốt Màu Ngọn Lửa & Quang Phổ Cation' : 'Bunsen Flame & Emission Spectroscopy'}
+                  >
+                    <svg className="w-3.5 h-3.5 text-amber-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z" />
+                    </svg>
+                    <span>{isVi ? 'QUANG PHỔ' : 'FLAME'}</span>
+                  </button>
 
-                <button
-                  type="button"
-                  onClick={() => { audioManager.playClick(); setFlameOpen(true); }}
-                  onMouseEnter={() => audioManager.playHover()}
-                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#041220]/80 hover:bg-amber-950/90 border border-amber-500/35 hover:border-amber-300 text-amber-200 text-[11px] font-mono font-bold tracking-wider uppercase transition-all shadow-[0_0_15px_rgba(245,158,11,0.15)] active:scale-95 cursor-pointer"
-                  title={isVi ? 'Đốt Màu Ngọn Lửa & Quang Phổ Cation' : 'Bunsen Flame & Emission Spectroscopy'}
-                >
-                  <svg className="w-3.5 h-3.5 text-amber-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z" />
-                  </svg>
-                  <span>{isVi ? 'QUANG PHỔ' : 'FLAME'}</span>
-                </button>
+                  <button
+                    type="button"
+                    onClick={() => { audioManager.playClick(); setGalvanicOpen(true); }}
+                    onMouseEnter={() => audioManager.playHover()}
+                    className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-[#041220]/85 hover:bg-cyan-950/90 border border-cyan-500/35 hover:border-cyan-300 text-cyan-200 text-[10.5px] font-mono font-bold tracking-wider uppercase transition-all shadow-[0_0_12px_rgba(34,211,238,0.12)] active:scale-95 cursor-pointer"
+                    title={isVi ? 'Pin Điện Hóa Daniell & Bình Điện Phân' : 'Galvanic Daniell Cell & Electrolysis'}
+                  >
+                    <svg className="w-3.5 h-3.5 text-cyan-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                      <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+                    </svg>
+                    <span>{isVi ? 'PIN ĐIỆN' : 'GALVANIC'}</span>
+                  </button>
 
-                <button
-                  type="button"
-                  onClick={() => { audioManager.playClick(); setGalvanicOpen(true); }}
-                  onMouseEnter={() => audioManager.playHover()}
-                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#041220]/80 hover:bg-cyan-950/90 border border-cyan-500/35 hover:border-cyan-300 text-cyan-200 text-[11px] font-mono font-bold tracking-wider uppercase transition-all shadow-[0_0_15px_rgba(34,211,238,0.15)] active:scale-95 cursor-pointer"
-                  title={isVi ? 'Pin Điện Hóa Daniell & Bình Điện Phân' : 'Galvanic Daniell Cell & Electrolysis'}
-                >
-                  <svg className="w-3.5 h-3.5 text-cyan-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                    <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
-                  </svg>
-                  <span>{isVi ? 'PIN ĐIỆN' : 'GALVANIC'}</span>
-                </button>
+                  <button
+                    type="button"
+                    onClick={() => { audioManager.playClick(); setKineticsOpen(true); }}
+                    onMouseEnter={() => audioManager.playHover()}
+                    className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-[#041220]/85 hover:bg-emerald-950/90 border border-emerald-500/35 hover:border-emerald-300 text-emerald-200 text-[10.5px] font-mono font-bold tracking-wider uppercase transition-all shadow-[0_0_12px_rgba(16,185,129,0.12)] active:scale-95 cursor-pointer"
+                    title={isVi ? 'Đồ Thị Động Học ODE & Cân Bằng Le Chatelier' : 'Live ODE Kinetics & Le Chatelier'}
+                  >
+                    <svg className="w-3.5 h-3.5 text-emerald-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M3 3v18h18" />
+                      <path d="M19 9l-5 5-4-4-7 7" />
+                    </svg>
+                    <span>{isVi ? 'ĐỘNG HỌC' : 'KINETICS'}</span>
+                  </button>
 
-                <button
-                  type="button"
-                  onClick={() => { audioManager.playClick(); setKineticsOpen(true); }}
-                  onMouseEnter={() => audioManager.playHover()}
-                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#041220]/80 hover:bg-emerald-950/90 border border-emerald-500/35 hover:border-emerald-300 text-emerald-200 text-[11px] font-mono font-bold tracking-wider uppercase transition-all shadow-[0_0_15px_rgba(16,185,129,0.15)] active:scale-95 cursor-pointer"
-                  title={isVi ? 'Đồ Thị Động Học ODE & Cân Bằng Le Chatelier' : 'Live ODE Kinetics & Le Chatelier'}
-                >
-                  <svg className="w-3.5 h-3.5 text-emerald-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M3 3v18h18" />
-                    <path d="M19 9l-5 5-4-4-7 7" />
-                  </svg>
-                  <span>{isVi ? 'ĐỘNG HỌC' : 'KINETICS'}</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => { audioManager.playClick(); setVseprOpen(true); }}
-                  onMouseEnter={() => audioManager.playHover()}
-                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#041220]/80 hover:bg-cyan-950/90 border border-cyan-400/40 hover:border-cyan-200 text-cyan-200 text-[11px] font-mono font-bold tracking-wider uppercase transition-all shadow-[0_0_15px_rgba(6,182,212,0.15)] active:scale-95 cursor-pointer"
-                  title={isVi ? 'Mô Hình 3D VSEPR & Lai Hóa Orbital' : '3D VSEPR & Hybrid Orbitals'}
-                >
-                  <svg className="w-3.5 h-3.5 text-cyan-300 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                    <circle cx="12" cy="12" r="3" />
-                    <ellipse cx="12" cy="12" rx="9" ry="4" transform="rotate(30 12 12)" />
-                    <ellipse cx="12" cy="12" rx="9" ry="4" transform="rotate(-30 12 12)" />
-                  </svg>
-                  <span>{isVi ? 'VSEPR 3D' : 'VSEPR 3D'}</span>
-                </button>
+                  <button
+                    type="button"
+                    onClick={() => { audioManager.playClick(); setVseprOpen(true); }}
+                    onMouseEnter={() => audioManager.playHover()}
+                    className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-[#041220]/85 hover:bg-cyan-950/90 border border-cyan-400/40 hover:border-cyan-200 text-cyan-200 text-[10.5px] font-mono font-bold tracking-wider uppercase transition-all shadow-[0_0_12px_rgba(6,182,212,0.12)] active:scale-95 cursor-pointer"
+                    title={isVi ? 'Mô Hình 3D VSEPR & Lai Hóa Orbital' : '3D VSEPR & Hybrid Orbitals'}
+                  >
+                    <svg className="w-3.5 h-3.5 text-cyan-300 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                      <circle cx="12" cy="12" r="3" />
+                      <ellipse cx="12" cy="12" rx="9" ry="4" transform="rotate(30 12 12)" />
+                      <ellipse cx="12" cy="12" rx="9" ry="4" transform="rotate(-30 12 12)" />
+                    </svg>
+                    <span>{isVi ? 'VSEPR 3D' : 'VSEPR 3D'}</span>
+                  </button>
+                </div>
               </div>
             </div>
           </div>
 
-          {/* Interactive Navigation Selector Buttons (Colorful Chemical Spectrum Command Deck) */}
-          <div className="flex flex-col gap-2.5">
-            {/* Primary Hero Button: START ENGINE */}
-            <motion.button
-              whileHover={{ scale: 1.015, x: 6 }}
-              whileTap={{ scale: 0.985 }}
-              onClick={handleStart}
-              onMouseEnter={() => { audioManager.playHover(); setCurrentMode('start'); }}
-              onMouseLeave={() => setCurrentMode('idle')}
-              className="scifi-hud-card group relative px-6 py-4 md:py-4.5 bg-gradient-to-r from-[#042825]/95 via-[#041d33]/95 to-[#160b2e]/95 border-2 border-emerald-400/65 hover:border-cyan-300 rounded-3xl text-left transition-all duration-300 backdrop-blur-xl shadow-[0_0_35px_rgba(16,185,129,0.28)] hover:shadow-[0_0_50px_rgba(34,211,238,0.55)] overflow-hidden cursor-pointer"
-            >
-              {/* Laser sweep animation on hover */}
-              <div className="absolute inset-0 w-[200%] h-full bg-gradient-to-r from-transparent via-emerald-400/20 to-transparent -translate-x-[100%] group-hover:animate-[sweep_1.4s_ease-in-out_infinite]" />
-              
-              <div className="relative z-10 flex items-center justify-between">
-                <div>
-                  <span className="block font-mono text-emerald-300 text-[10.5px] tracking-[0.28em] uppercase mb-0.5 font-bold">
-                    {isVi ? 'KHỞI TẠO // BÀN THỰC NGHIỆM ĐA SẮC' : 'INITIALIZE WORKBENCH // PRIMARY PROTOCOL'}
-                  </span>
-                  <span className="block font-black text-2xl md:text-3xl text-transparent bg-clip-text bg-gradient-to-r from-white via-emerald-100 to-cyan-200 tracking-wider uppercase font-mono">
-                    {isVi ? 'BẮT ĐẦU THÍ NGHIỆM' : 'START ENGINE'}
+          {/* Primary Hero Button: START ENGINE */}
+          <motion.button
+            whileHover={{ scale: 1.015, x: 4 }}
+            whileTap={{ scale: 0.985 }}
+            onClick={handleStart}
+            onMouseEnter={() => { audioManager.playHover(); setCurrentMode('start'); }}
+            onMouseLeave={() => setCurrentMode('idle')}
+            className="scifi-hud-card group relative px-5 py-3.5 bg-gradient-to-r from-[#042a26]/95 via-[#05213a]/95 to-[#160b2e]/95 border-2 border-emerald-400/70 hover:border-cyan-300 rounded-2xl text-left transition-all duration-300 backdrop-blur-xl shadow-[0_0_32px_rgba(16,185,129,0.28)] hover:shadow-[0_0_48px_rgba(34,211,238,0.55)] overflow-hidden cursor-pointer"
+          >
+            <div className="absolute inset-0 w-[200%] h-full bg-gradient-to-r from-transparent via-emerald-400/20 to-transparent chemic-sweep-bar pointer-events-none" />
+            
+            <div className="relative z-10 flex items-center justify-between gap-4">
+              <div>
+                <div className="flex items-center gap-2 mb-0.5">
+                  <span className="w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399] animate-pulse" />
+                  <span className="font-mono text-emerald-300 text-[10px] tracking-[0.22em] uppercase font-bold">
+                    {isVi ? 'KHỞI TẠO // BÀN THỰC NGHIỆM TƯƠNG TÁC' : 'PRIMARY PROTOCOL // ENTER SIMULATION'}
                   </span>
                 </div>
-                <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-emerald-500/30 to-cyan-500/30 border border-emerald-400/60 group-hover:border-white group-hover:from-emerald-400 group-hover:to-cyan-400 group-hover:text-slate-950 flex items-center justify-center text-emerald-200 group-hover:translate-x-1.5 transition-all duration-300 shadow-[0_0_20px_rgba(16,185,129,0.4)]">
-                  <svg className="w-5 h-5 text-current" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                    <line x1="5" y1="12" x2="19" y2="12" />
-                    <polyline points="12 5 19 12 12 19" />
-                  </svg>
-                </div>
+                <span className="block font-black text-xl md:text-2xl text-transparent bg-clip-text bg-gradient-to-r from-white via-emerald-100 to-cyan-200 tracking-wider uppercase font-mono">
+                  {isVi ? 'BẮT ĐẦU THÍ NGHIỆM' : 'START ENGINE'}
+                </span>
               </div>
+              <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-emerald-500/30 to-cyan-500/30 border border-emerald-400/60 group-hover:border-white group-hover:from-emerald-400 group-hover:to-cyan-400 group-hover:text-slate-950 flex items-center justify-center text-emerald-200 group-hover:translate-x-1 transition-all duration-300 shadow-[0_0_20px_rgba(16,185,129,0.4)] shrink-0">
+                <svg className="w-5 h-5 text-current" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                  <line x1="5" y1="12" x2="19" y2="12" />
+                  <polyline points="12 5 19 12 12 19" />
+                </svg>
+              </div>
+            </div>
+          </motion.button>
+
+          {/* 2x3 Bento Command Grid */}
+          <div className="chemic-bento-grid">
+            {/* 01: Socratic Challenge Mode */}
+            <motion.button 
+              whileHover={{ y: -2, scale: 1.015 }}
+              whileTap={{ scale: 0.98 }}
+              onClick={() => { audioManager.playClick(); useSimulationStore.getState().setSocraticMode(true); }}
+              onMouseEnter={() => { audioManager.playHover(); setCurrentMode('socratic'); }}
+              onMouseLeave={() => setCurrentMode('idle')}
+              className="chemic-bento-card bg-gradient-to-br from-rose-950/60 via-[#071122]/92 to-[#040a16]/96 border border-rose-500/35 hover:border-rose-400 border-l-4 border-l-rose-500 group shadow-[0_4px_20px_rgba(244,63,94,0.12)] hover:shadow-[0_6px_26px_rgba(244,63,94,0.32)]"
+            >
+              <div className="flex items-center justify-between w-full">
+                <div className="flex items-center gap-2">
+                  <span className="w-6 h-6 rounded-lg bg-rose-950/90 border border-rose-400/50 text-rose-300 font-mono text-[11px] font-bold flex items-center justify-center">01</span>
+                  <span className="text-[9px] px-1.5 py-0.5 rounded bg-rose-500/20 border border-rose-400/45 text-rose-200 font-mono font-bold uppercase">
+                    {isVi ? 'PHẢN BIỆN' : 'LOGIC'}
+                  </span>
+                </div>
+                <span className="text-rose-400 group-hover:text-rose-200 group-hover:translate-x-1 transition-all text-xs font-mono font-bold">→</span>
+              </div>
+              <span className="text-slate-100 font-bold tracking-wide uppercase text-xs md:text-[13px] group-hover:text-rose-100 transition-colors">
+                {isVi ? 'THÁCH THỨC SOCRATIC' : 'SOCRATIC CHALLENGE'}
+              </span>
+              <span className="text-[10.5px] text-slate-300/80 font-mono leading-snug line-clamp-1">
+                {isVi ? 'Chất vấn sâu & bẻ gãy ngộ nhận Hóa' : 'Strict Chemical Logic Interrogation'}
+              </span>
             </motion.button>
 
-            {/* Feature Modes Grid/Stack */}
-            <div className="flex flex-col gap-2.5">
-              {/* 01: Socratic Challenge Mode (Strontium Crimson / Rose) */}
-              <motion.button 
-                whileHover={{ x: 6 }}
-                onClick={() => { audioManager.playClick(); useSimulationStore.getState().setSocraticMode(true); }}
-                onMouseEnter={() => { audioManager.playHover(); setCurrentMode('socratic'); }}
-                onMouseLeave={() => setCurrentMode('idle')}
-                className="relative px-5 py-3 md:py-3.5 bg-gradient-to-r from-rose-950/50 via-[#071122]/90 to-[#040a16]/95 hover:from-rose-900/60 hover:via-[#0b172e]/95 border border-rose-500/35 hover:border-rose-400/80 border-l-4 border-l-rose-500 rounded-2xl text-left transition-all duration-200 backdrop-blur-xl flex items-center justify-between group shadow-[0_0_18px_rgba(244,63,94,0.12)] hover:shadow-[0_0_28px_rgba(244,63,94,0.35)] cursor-pointer overflow-hidden"
-              >
-                <div className="flex items-center gap-3.5">
-                  <span className="w-8 h-8 rounded-xl bg-rose-950/80 border border-rose-400/50 text-rose-300 font-mono text-xs md:text-sm font-bold flex items-center justify-center group-hover:border-rose-300 group-hover:text-white transition-all shadow-[0_0_10px_rgba(244,63,94,0.25)]">
-                    01
-                  </span>
-                  <div className="flex flex-col">
-                    <span className="text-slate-100 font-bold tracking-wider uppercase text-sm md:text-base group-hover:text-rose-100 transition-colors flex items-center gap-2">
-                      {isVi ? 'THÁCH THỨC SOCRATIC' : 'SOCRATIC CHALLENGE'}
-                      <span className="text-[9px] px-2 py-0.5 rounded-md bg-rose-500/20 border border-rose-400/50 text-rose-200 font-mono font-bold uppercase tracking-wider">
-                        {isVi ? 'BẺ GÃY NGỘ NHẬN' : 'LOGIC PROTOCOL'}
-                      </span>
-                    </span>
-                    <span className="text-xs text-slate-300/80 font-mono">
-                      {isVi ? 'Chất vấn sâu & Rèn luyện tư duy phản biện Hóa học' : 'Strict Chemical Logic Interrogation'}
-                    </span>
-                  </div>
-                </div>
+            {/* 02: Learning Lab Mode */}
+            <motion.button 
+              whileHover={{ y: -2, scale: 1.015 }}
+              whileTap={{ scale: 0.98 }}
+              onClick={() => { audioManager.playClick(); useSimulationStore.getState().setLearningMode(true); }}
+              onMouseEnter={() => { audioManager.playHover(); setCurrentMode('learning'); }}
+              onMouseLeave={() => setCurrentMode('idle')}
+              className="chemic-bento-card bg-gradient-to-br from-emerald-950/60 via-[#061622]/92 to-[#040a16]/96 border border-emerald-500/35 hover:border-emerald-400 border-l-4 border-l-emerald-400 group shadow-[0_4px_20px_rgba(16,185,129,0.12)] hover:shadow-[0_6px_26px_rgba(16,185,129,0.32)]"
+            >
+              <div className="flex items-center justify-between w-full">
                 <div className="flex items-center gap-2">
-                  <svg className="w-4 h-4 text-rose-400 group-hover:scale-110 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                    <circle cx="12" cy="12" r="3" />
-                    <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z" />
-                  </svg>
-                  <span className="text-rose-400 group-hover:text-rose-200 group-hover:translate-x-1 transition-all text-xs font-mono font-bold">→</span>
+                  <span className="w-6 h-6 rounded-lg bg-emerald-950/90 border border-emerald-400/50 text-emerald-300 font-mono text-[11px] font-bold flex items-center justify-center">02</span>
+                  <span className="text-[9px] px-1.5 py-0.5 rounded bg-emerald-500/20 border border-emerald-400/45 text-emerald-200 font-mono font-bold uppercase">
+                    {isVi ? 'THPTQG' : 'AI TUTOR'}
+                  </span>
                 </div>
-              </motion.button>
+                <span className="text-emerald-400 group-hover:text-emerald-200 group-hover:translate-x-1 transition-all text-xs font-mono font-bold">→</span>
+              </div>
+              <span className="text-slate-100 font-bold tracking-wide uppercase text-xs md:text-[13px] group-hover:text-emerald-100 transition-colors">
+                {isVi ? 'PHÒNG CỐ VẤN HỌC TẬP' : 'LEARNING LAB & MENTOR'}
+              </span>
+              <span className="text-[10.5px] text-slate-300/80 font-mono leading-snug line-clamp-1">
+                {isVi ? 'Giải bài tập & Luyện thi 2026-2027' : 'Homework Assistant & Tutor'}
+              </span>
+            </motion.button>
 
-              {/* 02: Learning Lab Mode (Viridian / Emerald) */}
-              <motion.button 
-                whileHover={{ x: 6 }}
-                onClick={() => { audioManager.playClick(); useSimulationStore.getState().setLearningMode(true); }}
-                onMouseEnter={() => { audioManager.playHover(); setCurrentMode('learning'); }}
-                onMouseLeave={() => setCurrentMode('idle')}
-                className="relative px-5 py-3 md:py-3.5 bg-gradient-to-r from-emerald-950/50 via-[#061622]/90 to-[#040a16]/95 hover:from-emerald-900/60 hover:via-[#092230]/95 border border-emerald-500/35 hover:border-emerald-400/80 border-l-4 border-l-emerald-400 rounded-2xl text-left transition-all duration-200 backdrop-blur-xl flex items-center justify-between group shadow-[0_0_18px_rgba(16,185,129,0.12)] hover:shadow-[0_0_28px_rgba(16,185,129,0.35)] cursor-pointer overflow-hidden"
-              >
-                <div className="flex items-center gap-3.5">
-                  <span className="w-8 h-8 rounded-xl bg-emerald-950/80 border border-emerald-400/50 text-emerald-300 font-mono text-xs md:text-sm font-bold flex items-center justify-center group-hover:border-emerald-300 group-hover:text-white transition-all shadow-[0_0_10px_rgba(16,185,129,0.25)]">
-                    02
-                  </span>
-                  <div className="flex flex-col">
-                    <div className="flex items-center gap-2">
-                      <span className="text-slate-100 font-bold tracking-wider uppercase text-sm md:text-base group-hover:text-emerald-100 transition-colors">
-                        {isVi ? 'PHÒNG CỐ VẤN HỌC TẬP' : 'LEARNING LAB & MENTOR'}
-                      </span>
-                      <span className="text-[9px] px-2 py-0.5 rounded-md bg-emerald-500/20 border border-emerald-400/50 text-emerald-200 font-mono font-bold uppercase tracking-wider">
-                        {isVi ? 'THPT QUỐC GIA' : 'AI TUTOR'}
-                      </span>
-                    </div>
-                    <span className="text-xs text-slate-300/80 font-mono">
-                      {isVi ? 'Hỗ trợ giải bài tập & Luyện thi THPTQG 2026-2027' : 'Homework Assistant & Curriculum Tutor'}
-                    </span>
-                  </div>
-                </div>
+            {/* 03: Reagent Database */}
+            <motion.button 
+              whileHover={{ y: -2, scale: 1.015 }}
+              whileTap={{ scale: 0.98 }}
+              onClick={() => { audioManager.playClick(); setIsReagentDbOpen(true); }}
+              onMouseEnter={() => { audioManager.playHover(); setCurrentMode('reagent'); }}
+              onMouseLeave={() => setCurrentMode('idle')}
+              className="chemic-bento-card bg-gradient-to-br from-cyan-950/60 via-[#061628]/92 to-[#040a16]/96 border border-cyan-500/35 hover:border-cyan-400 border-l-4 border-l-cyan-400 group shadow-[0_4px_20px_rgba(6,182,212,0.12)] hover:shadow-[0_6px_26px_rgba(6,182,212,0.32)]"
+            >
+              <div className="flex items-center justify-between w-full">
                 <div className="flex items-center gap-2">
-                  <svg className="w-4 h-4 text-emerald-400 group-hover:scale-110 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M22 10v6M2 10l10-5 10 5-10 5z" />
-                    <path d="M6 12v5c3 3 9 3 12 0v-5" />
-                  </svg>
-                  <span className="text-emerald-400 group-hover:text-emerald-200 group-hover:translate-x-1 transition-all text-xs font-mono font-bold">→</span>
+                  <span className="w-6 h-6 rounded-lg bg-cyan-950/90 border border-cyan-400/50 text-cyan-300 font-mono text-[11px] font-bold flex items-center justify-center">03</span>
+                  <span className="text-[9px] px-1.5 py-0.5 rounded bg-cyan-500/20 border border-cyan-400/45 text-cyan-200 font-mono font-bold uppercase">
+                    118 IUPAC
+                  </span>
                 </div>
-              </motion.button>
+                <span className="text-cyan-400 group-hover:text-cyan-200 group-hover:translate-x-1 transition-all text-xs font-mono font-bold">→</span>
+              </div>
+              <span className="text-slate-100 font-bold tracking-wide uppercase text-xs md:text-[13px] group-hover:text-cyan-100 transition-colors">
+                {isVi ? 'TỪ ĐIỂN 118 NGUYÊN TỐ' : 'REAGENT DATABASE'}
+              </span>
+              <span className="text-[10.5px] text-slate-300/80 font-mono leading-snug line-clamp-1">
+                {isVi ? 'Tra cứu orbital & thông số IUPAC' : 'Quantum Electron Orbitals & Info'}
+              </span>
+            </motion.button>
 
-              {/* 03: Reagent Database (Copper Sulfate Cyan) */}
-              <motion.button 
-                whileHover={{ x: 6 }}
-                onClick={() => { audioManager.playClick(); setIsReagentDbOpen(true); }}
-                onMouseEnter={() => { audioManager.playHover(); setCurrentMode('reagent'); }}
-                onMouseLeave={() => setCurrentMode('idle')}
-                className="relative px-5 py-3 md:py-3.5 bg-gradient-to-r from-cyan-950/55 via-[#061628]/90 to-[#040a16]/95 hover:from-cyan-900/65 hover:via-[#092038]/95 border border-cyan-500/35 hover:border-cyan-400/80 border-l-4 border-l-cyan-400 rounded-2xl text-left transition-all duration-200 backdrop-blur-xl flex items-center justify-between group shadow-[0_0_18px_rgba(6,182,212,0.12)] hover:shadow-[0_0_28px_rgba(6,182,212,0.35)] cursor-pointer overflow-hidden"
-              >
-                <div className="flex items-center gap-3.5">
-                  <span className="w-8 h-8 rounded-xl bg-cyan-950/80 border border-cyan-400/50 text-cyan-300 font-mono text-xs md:text-sm font-bold flex items-center justify-center group-hover:border-cyan-300 group-hover:text-white transition-all shadow-[0_0_10px_rgba(6,182,212,0.25)]">
-                    03
-                  </span>
-                  <div className="flex flex-col">
-                    <span className="text-slate-100 font-bold tracking-wider uppercase text-sm md:text-base group-hover:text-cyan-100 transition-colors">
-                      {isVi ? 'TỪ ĐIỂN 118 NGUYÊN TỐ' : 'REAGENT DATABASE'}
-                    </span>
-                    <span className="text-xs text-slate-300/80 font-mono">
-                      {isVi ? 'Tra cứu orbital & thông số hóa học IUPAC' : 'Quantum Electron Orbitals & Reagents'}
-                    </span>
-                  </div>
-                </div>
+            {/* 04: Organic Chemistry */}
+            <motion.button 
+              whileHover={{ y: -2, scale: 1.015 }}
+              whileTap={{ scale: 0.98 }}
+              onClick={() => { audioManager.playClick(); useSimulationStore.getState().setOrganicMode(true); }}
+              onMouseEnter={() => { audioManager.playHover(); setCurrentMode('organic'); }}
+              onMouseLeave={() => setCurrentMode('idle')}
+              className="chemic-bento-card bg-gradient-to-br from-purple-950/60 via-[#0e0c26]/92 to-[#040a16]/96 border border-purple-500/35 hover:border-purple-400 border-l-4 border-l-purple-400 group shadow-[0_4px_20px_rgba(168,85,247,0.12)] hover:shadow-[0_6px_26px_rgba(168,85,247,0.32)]"
+            >
+              <div className="flex items-center justify-between w-full">
                 <div className="flex items-center gap-2">
-                  <svg className="w-4 h-4 text-cyan-400 group-hover:scale-110 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                    <ellipse cx="12" cy="12" rx="10" ry="4" />
-                    <ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(60 12 12)" />
-                    <ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(120 12 12)" />
-                    <circle cx="12" cy="12" r="1.5" fill="currentColor" />
-                  </svg>
-                  <span className="text-cyan-400 group-hover:text-cyan-200 group-hover:translate-x-1 transition-all text-xs font-mono font-bold">→</span>
+                  <span className="w-6 h-6 rounded-lg bg-purple-950/90 border border-purple-400/50 text-purple-300 font-mono text-[11px] font-bold flex items-center justify-center">04</span>
+                  <span className="text-[9px] px-1.5 py-0.5 rounded bg-purple-500/20 border border-purple-400/45 text-purple-200 font-mono font-bold uppercase">
+                    CRAFT
+                  </span>
                 </div>
-              </motion.button>
+                <span className="text-purple-400 group-hover:text-purple-200 group-hover:translate-x-1 transition-all text-xs font-mono font-bold">→</span>
+              </div>
+              <span className="text-slate-100 font-bold tracking-wide uppercase text-xs md:text-[13px] group-hover:text-purple-100 transition-colors">
+                {isVi ? 'HÓA HỌC HỮU CƠ' : 'ORGANIC CHEMISTRY'}
+              </span>
+              <span className="text-[10.5px] text-slate-300/80 font-mono leading-snug line-clamp-1">
+                {isVi ? 'Xưởng phân tử & câu đố tổng hợp' : 'Molecular Sandbox & Puzzle'}
+              </span>
+            </motion.button>
 
-              {/* 04: Organic Chemistry Wordle Puzzle (Permanganate Royal Violet) */}
-              <motion.button 
-                whileHover={{ x: 6 }}
-                onClick={() => { audioManager.playClick(); useSimulationStore.getState().setOrganicMode(true); }}
-                onMouseEnter={() => { audioManager.playHover(); setCurrentMode('organic'); }}
-                onMouseLeave={() => setCurrentMode('idle')}
-                className="relative px-5 py-3 md:py-3.5 bg-gradient-to-r from-purple-950/55 via-[#0e0c26]/90 to-[#040a16]/95 hover:from-purple-900/65 hover:via-[#161236]/95 border border-purple-500/35 hover:border-purple-400/80 border-l-4 border-l-purple-400 rounded-2xl text-left transition-all duration-200 backdrop-blur-xl flex items-center justify-between group shadow-[0_0_18px_rgba(168,85,247,0.12)] hover:shadow-[0_0_28px_rgba(168,85,247,0.35)] cursor-pointer overflow-hidden"
-              >
-                <div className="flex items-center gap-3.5">
-                  <span className="w-8 h-8 rounded-xl bg-purple-950/80 border border-purple-400/50 text-purple-300 font-mono text-xs md:text-sm font-bold flex items-center justify-center group-hover:border-purple-300 group-hover:text-white transition-all shadow-[0_0_10px_rgba(168,85,247,0.25)]">
-                    04
-                  </span>
-                  <div className="flex flex-col">
-                    <div className="flex items-center gap-2">
-                      <span className="text-slate-100 font-bold tracking-wider uppercase text-sm md:text-base group-hover:text-purple-100 transition-colors">
-                        {isVi ? 'HÓA HỌC HỮU CƠ' : 'ORGANIC CHEMISTRY'}
-                      </span>
-                      <span className="text-[9px] px-2 py-0.5 rounded-md bg-purple-500/20 border border-purple-400/50 text-purple-200 font-mono font-bold tracking-wider uppercase">
-                        CRAFT / PUZZLE
-                      </span>
-                    </div>
-                    <span className="text-xs text-slate-300/80 font-mono">
-                      {isVi ? 'Xưởng phân tử vô tận & Câu đố tổng hợp' : 'Molecular Sandbox & Synthesis Puzzle'}
-                    </span>
-                  </div>
-                </div>
+            {/* 05: Chemistry Curriculum Academy */}
+            <motion.button 
+              whileHover={{ y: -2, scale: 1.015 }}
+              whileTap={{ scale: 0.98 }}
+              onClick={() => { audioManager.playClick(); setIsCurriculumOpen(true); }}
+              onMouseEnter={() => { audioManager.playHover(); setCurrentMode('learning'); }}
+              onMouseLeave={() => setCurrentMode('idle')}
+              className="chemic-bento-card bg-gradient-to-br from-teal-950/60 via-[#061824]/92 to-[#040a16]/96 border border-teal-500/35 hover:border-teal-400 border-l-4 border-l-teal-400 group shadow-[0_4px_20px_rgba(20,184,166,0.12)] hover:shadow-[0_6px_26px_rgba(20,184,166,0.32)]"
+            >
+              <div className="flex items-center justify-between w-full">
                 <div className="flex items-center gap-2">
-                  <svg className="w-4 h-4 text-purple-400 group-hover:scale-110 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M12 2l7.5 4.3v8.6L12 22l-7.5-4.3V6.3L12 2z" />
-                    <circle cx="12" cy="12" r="3" />
-                  </svg>
-                  <span className="text-purple-400 group-hover:text-purple-200 group-hover:translate-x-1 transition-all text-xs font-mono font-bold">→</span>
+                  <span className="w-6 h-6 rounded-lg bg-teal-950/90 border border-teal-400/50 text-teal-300 font-mono text-[11px] font-bold flex items-center justify-center">05</span>
+                  <span className="text-[9px] px-1.5 py-0.5 rounded bg-teal-500/20 border border-teal-400/45 text-teal-200 font-mono font-bold uppercase">
+                    SGK 8-12
+                  </span>
                 </div>
-              </motion.button>
+                <span className="text-teal-400 group-hover:text-teal-200 group-hover:translate-x-1 transition-all text-xs font-mono font-bold">→</span>
+              </div>
+              <span className="text-slate-100 font-bold tracking-wide uppercase text-xs md:text-[13px] group-hover:text-teal-100 transition-colors">
+                {isVi ? 'GIÁO TRÌNH HÓA 8 - 12' : 'CHEMISTRY ACADEMY'}
+              </span>
+              <span className="text-[10.5px] text-slate-300/80 font-mono leading-snug line-clamp-1">
+                {isVi ? 'Sách giáo khoa PDF & thực hành' : 'Curriculum, PDF Books & Lab Load'}
+              </span>
+            </motion.button>
 
-              {/* 05: Complete Chemistry Curriculum Academy (Malachite Teal) */}
-              <motion.button 
-                whileHover={{ x: 6 }}
-                onClick={() => { audioManager.playClick(); setIsCurriculumOpen(true); }}
-                onMouseEnter={() => { audioManager.playHover(); setCurrentMode('learning'); }}
-                onMouseLeave={() => setCurrentMode('idle')}
-                className="relative px-5 py-3 md:py-3.5 bg-gradient-to-r from-teal-950/55 via-[#061824]/90 to-[#040a16]/95 hover:from-teal-900/65 hover:via-[#092434]/95 border border-teal-500/35 hover:border-teal-400/80 border-l-4 border-l-teal-400 rounded-2xl text-left transition-all duration-200 backdrop-blur-xl flex items-center justify-between group shadow-[0_0_18px_rgba(20,184,166,0.12)] hover:shadow-[0_0_28px_rgba(20,184,166,0.35)] cursor-pointer overflow-hidden"
-              >
-                <div className="flex items-center gap-3.5">
-                  <span className="w-8 h-8 rounded-xl bg-teal-950/80 border border-teal-400/50 text-teal-300 font-mono text-xs md:text-sm font-bold flex items-center justify-center group-hover:border-teal-300 group-hover:text-white transition-all shadow-[0_0_10px_rgba(20,184,166,0.25)]">
-                    05
-                  </span>
-                  <div className="flex flex-col">
-                    <div className="flex items-center gap-2">
-                      <span className="text-slate-100 font-bold tracking-wider uppercase text-sm md:text-base group-hover:text-teal-100 transition-colors">
-                        {isVi ? 'GIÁO TRÌNH HÓA HỌC 8 - 12' : 'CHEMISTRY ACADEMY (8-12)'}
-                      </span>
-                      <span className="text-[9px] px-2 py-0.5 rounded-md bg-teal-500/20 border border-teal-400/50 text-teal-200 font-mono font-bold tracking-wider uppercase">
-                        KẾT NỐI TRI THỨC
-                      </span>
-                    </div>
-                    <span className="text-xs text-slate-300/80 font-mono">
-                      {isVi ? 'Toàn bộ bài học, định luật, công thức & thí nghiệm' : 'Complete Curriculum, Formulas & Direct Lab Load'}
-                    </span>
-                  </div>
-                </div>
+            {/* 06: Calculating Mode */}
+            <motion.button 
+              whileHover={{ y: -2, scale: 1.015 }}
+              whileTap={{ scale: 0.98 }}
+              onClick={() => { audioManager.playClick(); useSimulationStore.getState().setCalculatingMode(true); }}
+              onMouseEnter={() => { audioManager.playHover(); setCurrentMode('calculating'); }}
+              onMouseLeave={() => setCurrentMode('idle')}
+              className="chemic-bento-card bg-gradient-to-br from-amber-950/60 via-[#161209]/92 to-[#040a16]/96 border border-amber-500/35 hover:border-amber-400 border-l-4 border-l-amber-400 group shadow-[0_4px_20px_rgba(245,158,11,0.12)] hover:shadow-[0_6px_26px_rgba(245,158,11,0.32)]"
+            >
+              <div className="flex items-center justify-between w-full">
                 <div className="flex items-center gap-2">
-                  <svg className="w-4 h-4 text-teal-400 group-hover:scale-110 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
-                    <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
-                  </svg>
-                  <span className="text-teal-400 group-hover:text-teal-200 group-hover:translate-x-1 transition-all text-xs font-mono font-bold">→</span>
-                </div>
-              </motion.button>
-
-              {/* 06: Calculating Mode (Dichromate Amber / Gold) */}
-              <motion.button 
-                whileHover={{ x: 6 }}
-                onClick={() => { audioManager.playClick(); useSimulationStore.getState().setCalculatingMode(true); }}
-                onMouseEnter={() => { audioManager.playHover(); setCurrentMode('calculating'); }}
-                onMouseLeave={() => setCurrentMode('idle')}
-                className="relative px-5 py-3 md:py-3.5 bg-gradient-to-r from-amber-950/55 via-[#161209]/90 to-[#040a16]/95 hover:from-amber-900/65 hover:via-[#241c0d]/95 border border-amber-500/35 hover:border-amber-400/80 border-l-4 border-l-amber-400 rounded-2xl text-left transition-all duration-200 backdrop-blur-xl flex items-center justify-between group shadow-[0_0_18px_rgba(245,158,11,0.12)] hover:shadow-[0_0_28px_rgba(245,158,11,0.35)] cursor-pointer overflow-hidden"
-              >
-                <div className="flex items-center gap-3.5">
-                  <span className="w-8 h-8 rounded-xl bg-amber-950/80 border border-amber-400/50 text-amber-300 font-mono text-xs md:text-sm font-bold flex items-center justify-center group-hover:border-amber-300 group-hover:text-white transition-all shadow-[0_0_10px_rgba(245,158,11,0.25)]">
-                    06
+                  <span className="w-6 h-6 rounded-lg bg-amber-950/90 border border-amber-400/50 text-amber-300 font-mono text-[11px] font-bold flex items-center justify-center">06</span>
+                  <span className="text-[9px] px-1.5 py-0.5 rounded bg-amber-500/20 border border-amber-400/45 text-amber-200 font-mono font-bold uppercase">
+                    GDPT 2018
                   </span>
-                  <div className="flex flex-col">
-                    <div className="flex items-center gap-2">
-                      <span className="text-slate-100 font-bold tracking-wider uppercase text-sm md:text-base group-hover:text-amber-100 transition-colors">
-                        {isVi ? 'CHẾ ĐỘ TÍNH TOÁN // BẢNG CÔNG THỨC' : 'CALCULATING MODE // FORMULA LAB'}
-                      </span>
-                      <span className="text-[9px] px-2 py-0.5 rounded-md bg-amber-500/20 border border-amber-400/50 text-amber-200 font-mono font-bold tracking-wider uppercase">
-                        GDPT 2018
-                      </span>
-                    </div>
-                    <span className="text-xs text-slate-300/80 font-mono">
-                      {isVi ? 'Bảng công thức 8-12, máy tính thế số & bài tập lượng giác' : 'Formula Sheet, Variable Solvers & Stoichiometry Practice'}
-                    </span>
-                  </div>
                 </div>
-                <div className="flex items-center gap-2">
-                  <svg className="w-4 h-4 text-amber-400 group-hover:scale-110 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                    <rect x="4" y="2" width="16" height="20" rx="2" />
-                    <line x1="8" y1="6" x2="16" y2="6" />
-                    <line x1="16" y1="14" x2="16" y2="18" />
-                    <path d="M16 10h.01M12 10h.01M8 10h.01M12 14h.01M8 14h.01M12 18h.01M8 18h.01" />
-                  </svg>
-                  <span className="text-amber-400 group-hover:text-amber-200 group-hover:translate-x-1 transition-all text-xs font-mono font-bold">→</span>
-                </div>
-              </motion.button>
-            </div>
+                <span className="text-amber-400 group-hover:text-amber-200 group-hover:translate-x-1 transition-all text-xs font-mono font-bold">→</span>
+              </div>
+              <span className="text-slate-100 font-bold tracking-wide uppercase text-xs md:text-[13px] group-hover:text-amber-100 transition-colors">
+                {isVi ? 'CHẾ ĐỘ TÍNH TOÁN' : 'FORMULA LAB'}
+              </span>
+              <span className="text-[10.5px] text-slate-300/80 font-mono leading-snug line-clamp-1">
+                {isVi ? 'Bảng công thức 8-12 & máy tính' : 'Formula Sheet & Solvers (8-12)'}
+              </span>
+            </motion.button>
           </div>
         </motion.div>
       </div>
