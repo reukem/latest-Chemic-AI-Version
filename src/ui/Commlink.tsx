@@ -21,8 +21,8 @@ const Commlink: React.FC = () => {
     const selectedContainerId = useSimulationStore(state => state.selectedContainerId);
     const pendingReaction = useSimulationStore(state => state.pendingReaction);
 
-    const welcomeEN = "Welcome to the Quantum Reality Engine. I am Professor Lucy. What is your hypothesis?";
-    const welcomeVI = "Chào mừng em đến với Quantum Reality Engine. Cô là Giáo sư Lucy. Giả thuyết của em là gì?";
+    const welcomeEN = "Welcome to the Quantum Reality Lab, Researcher! Professor Lucy is online with full spectral sensors ready. What experiment or hypothesis are we exploring today? :3 🦊⚗️";
+    const welcomeVI = "Chào mừng anh/em trở lại với phòng Lab lượng tử! Giáo sư Lucy đã đồng bộ xong toàn bộ cảm biến quang phổ rồi nè. Hôm nay chúng mình cùng khám phá phản ứng hay giả thuyết nào đây? :3 🦊⚗️";
 
     const [userInput, setUserInput] = useState("");
     const [chatHistory, setChatHistory] = useState<ChatMessage[]>([{ 
@@ -72,7 +72,12 @@ const Commlink: React.FC = () => {
     };
 
     useEffect(() => {
-        chatEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+        if (chatEndRef.current) {
+            const container = chatEndRef.current.closest('.overflow-y-auto') || chatEndRef.current.parentElement;
+            if (container) {
+                container.scrollTop = container.scrollHeight;
+            }
+        }
     }, [chatHistory, isThinking]);
 
     const handleAnalyze = async (query: string | React.MouseEvent) => {
@@ -145,14 +150,17 @@ const Commlink: React.FC = () => {
     };
 
     return (
-        <div className="scifi-hud-card absolute bottom-5 right-5 z-50 w-[390px] sm:w-[425px] max-w-[92vw] pointer-events-auto bg-gradient-to-br from-[#06182c]/96 via-[#040e1e]/96 to-[#0b071e]/98 backdrop-blur-2xl rounded-3xl border-2 border-cyan-400/50 shadow-[0_15px_55px_rgba(0,0,0,0.9),0_0_35px_rgba(16,185,129,0.2)] p-4 flex flex-col overflow-hidden transition-all duration-300">
+        <div
+            onScroll={e => { e.currentTarget.scrollTop = 0; }}
+            className="scifi-hud-card absolute bottom-5 right-5 z-50 w-[390px] sm:w-[425px] max-w-[92vw] pointer-events-auto bg-gradient-to-br from-[#06182c]/96 via-[#040e1e]/96 to-[#0b071e]/98 backdrop-blur-2xl rounded-3xl border-2 border-cyan-400/50 shadow-[0_15px_55px_rgba(0,0,0,0.9),0_0_35px_rgba(16,185,129,0.2)] p-4 flex flex-col overflow-hidden transition-all duration-300"
+        >
             {/* Top Prismatic Chemical Spectrum Ribbon */}
             <div className="absolute top-0 left-5 right-5 h-[3px] rounded-full bg-gradient-to-r from-emerald-400 via-cyan-400 via-purple-400 to-amber-400 shadow-[0_0_12px_rgba(52,211,153,0.8)]" />
             <div className="absolute -top-14 -left-14 w-32 h-32 bg-emerald-500/15 rounded-full blur-2xl pointer-events-none" />
             <div className="absolute -bottom-14 -right-14 w-32 h-32 bg-purple-500/15 rounded-full blur-2xl pointer-events-none" />
 
             {/* Holographic Header */}
-            <div className="relative z-10 flex items-center justify-between gap-3">
+            <div className="relative z-10 flex items-center justify-between gap-3 shrink-0">
                 <div
                     className="flex items-center gap-3 cursor-pointer group flex-grow"
                     onClick={() => { audioManager.playClick(); setIsChatExpanded(!isChatExpanded); }}
@@ -242,7 +250,7 @@ const Commlink: React.FC = () => {
             <div className={`relative z-10 transition-all duration-300 ease-in-out overflow-hidden flex flex-col ${isChatExpanded ? 'max-h-[540px] opacity-100 mt-3.5 gap-3' : 'max-h-0 opacity-0 mt-0 gap-0'}`}>
                 
                 {/* Vivid Color-Coded Quick Action Suggestion Chips */}
-                <div className="flex items-center gap-1.5 overflow-x-auto custom-scrollbar pb-1 pt-0.5">
+                <div className="grid grid-cols-2 gap-1.5 pb-1 pt-0.5">
                     <button
                         onClick={() => handleAnalyze("What is in my containers right now? Give me a status report.")}
                         disabled={isThinking}

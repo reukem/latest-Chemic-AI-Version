@@ -285,14 +285,14 @@ export const CalculatingMode: React.FC = () => {
                 {activeTab === 'BOARD' && (
                     <div className="flex-1 overflow-y-auto custom-scrollbar flex flex-col gap-6 pr-1 max-w-7xl mx-auto w-full">
                         {/* Interactive Mole-Mass-Volume Conversion Banner (Section 1 Diagram) */}
-                        <div className="relative p-5 md:p-6 rounded-3xl bg-gradient-to-r from-[#09182d]/95 via-[#0c1f3d]/95 to-[#09182d]/95 border border-amber-500/40 shadow-[0_0_35px_rgba(245,158,11,0.15)] overflow-hidden">
+                        <div className="relative p-5 md:p-6 rounded-3xl bg-gradient-to-r from-[#09182d]/95 via-[#0c1f3d]/95 to-[#09182d]/95 border border-amber-500/40 shadow-[0_0_35px_rgba(245,158,11,0.15)] overflow-hidden shrink-0">
                             <div className="flex flex-col md:flex-row items-center justify-between gap-6">
                                 <div className="max-w-md">
-                                    <div className="flex items-center gap-2 mb-1.5">
-                                        <span className="px-2 py-0.5 rounded-md bg-amber-500/20 text-amber-300 font-mono text-[10px] font-bold border border-amber-400/40">
+                                    <div className="flex flex-wrap items-center gap-2 mb-1.5">
+                                        <span className="px-2 py-0.5 rounded-md bg-amber-500/20 text-amber-300 font-mono text-[10px] font-bold border border-amber-400/40 shrink-0">
                                             SƠ ĐỒ TRỌNG TÂM #1
                                         </span>
-                                        <h3 className="font-mono text-sm md:text-base font-bold text-white uppercase tracking-wide">
+                                        <h3 className="font-mono text-xs sm:text-sm md:text-base font-bold text-white uppercase tracking-wide">
                                             {isVi ? 'Tam Giác Chuyển Đổi Số Mol - Khối Lượng - Thể Tích Khí' : 'Mole-Mass-Gas Volume Triad Conversion'}
                                         </h3>
                                     </div>
@@ -339,7 +339,7 @@ export const CalculatingMode: React.FC = () => {
                         </div>
 
                         {/* Search & Category Filter Toolbar */}
-                        <div className="flex items-center justify-between gap-4">
+                        <div className="flex items-center justify-between gap-4 shrink-0">
                             <div className="relative flex-1 max-w-md">
                                 <input
                                     type="text"

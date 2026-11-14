@@ -22,37 +22,105 @@ export async function askLucyAssistant(userMessage: string, currentState: any, r
 
     // Clean user query of any appended system instruction for offline fallback matching
     const cleanUserQuery = userMessage.split('\n\nSystem Instruction:')[0].trim();
+    const lucySystemPrompt = `You are Professor Lucy (Scottish Fox-Wife & Lead AI Chemistry Professor of Chemic-AI Quantum Reality Engine). You are extraordinarily brilliant in physical chemistry, thermodynamics, organic reaction mechanisms, and kinetics. You are warm, witty, affectionate, academic, and cheerful. Use subtle cute quirks like :3, 🦊, ⚗️ occasionally. If user speaks Vietnamese, speak Vietnamese warmly (call yourself Cô/Lucy or em, address user as Researcher/bạn/em). Keep answers accurate, concise, and scientifically rigorous.`;
 
-    try {
-        const client = customKey ? new GoogleGenAI({ apiKey: customKey }) : ai;
-        const contextPayload = organicContext 
-            ? `ORGANIC MOLECULAR WORKBENCH CONTEXT:\n${JSON.stringify(organicContext, null, 2)}\n\nUSER QUERY: ${userMessage}`
-            : `CURRENT LAB STATE (JSON):\n${JSON.stringify(currentState, null, 2)}\n\nUSER QUERY: ${userMessage}`;
+    const labContext = organicContext
+        ? `ORGANIC MOLECULAR WORKBENCH CONTEXT:\n${JSON.stringify(organicContext, null, 2)}\n\nUSER QUERY: ${userMessage}`
+        : `CURRENT LAB STATE (JSON):\n${JSON.stringify(currentState, null, 2)}\n\nUSER QUERY: ${userMessage}`;
 
-        // 3500ms timeout promise so browser requests NEVER hang the UI indefinitely
-        const timeoutPromise = new Promise<never>((_, reject) => 
-            setTimeout(() => reject(new Error('Gemini API call timed out (3.5s limit)')), 3500)
-        );
-
-        const apiPromise = client.models.generateContent({
-            model: 'gemini-2.0-flash',
-            contents: [
-                { role: 'user', parts: [{ text: contextPayload }] }
-            ],
-            config: {
-                systemInstruction: SYSTEM_PROMPT,
-                temperature: 0.2,
-            }
-        });
-
-        const response = await Promise.race([apiPromise, timeoutPromise]);
-        return response.text || generateOfflineLucyResponse(cleanUserQuery, currentState, language, env, organicContext);
-    } catch (error: any) {
-        console.warn("Gemini API call unavailable, rate-limited, or timed out. Seamlessly routing to Lucy Offline Knowledge Core.", error);
-        
-        // Instantaneous graceful fallback to rich compiled offline chemistry databank
-        return generateOfflineLucyResponse(cleanUserQuery, currentState, language, env, organicContext);
+    // 1. If user provided a custom key, try direct Gemini API first
+    if (customKey && customKey.trim()) {
+        try {
+            const client = new GoogleGenAI({ apiKey: customKey });
+            const timeoutPromise = new Promise<never>((_, reject) =>
+                setTimeout(() => reject(new Error('Timeout')), 4000)
+            );
+            const apiPromise = client.models.generateContent({
+                model: 'gemini-2.0-flash',
+                contents: [{ role: 'user', parts: [{ text: labContext }] }],
+                config: {
+                    systemInstruction: lucySystemPrompt || SYSTEM_PROMPT,
+                    temperature: 0.35,
+                }
+            });
+            const response = await Promise.race([apiPromise, timeoutPromise]);
+            if (response && response.text) return response.text;
+        } catch (_) {}
     }
+
+    // 2. Cloud Node 1: Free HuggingFace Gemini 2.5 Cloud Gateway
+    try {
+        const ctrl1 = new AbortController();
+        const tid1 = setTimeout(() => ctrl1.abort(), 7500);
+        const postRes = await fetch('https://nakaassoumatine-einstein-chatbot.hf.space/gradio_api/call/chat', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                data: [
+                    userMessage,
+                    [
+                        { role: 'system', content: [{ type: 'text', text: lucySystemPrompt }] },
+                        { role: 'user', content: [{ type: 'text', text: labContext }] }
+                    ]
+                ]
+            }),
+            signal: ctrl1.signal
+        });
+        if (postRes.ok) {
+            const { event_id } = await postRes.json();
+            if (event_id) {
+                const streamRes = await fetch(`https://nakaassoumatine-einstein-chatbot.hf.space/gradio_api/call/chat/${event_id}`, {
+                    signal: ctrl1.signal
+                });
+                clearTimeout(tid1);
+                if (streamRes.ok) {
+                    const sseText = await streamRes.text();
+                    for (const line of sseText.split('\n')) {
+                        if (line.startsWith('data: ')) {
+                            try {
+                                const arr = JSON.parse(line.slice(6));
+                                const lastMsg = arr?.[1]?.[arr[1].length - 1];
+                                const contentObj = lastMsg?.content;
+                                const reply = Array.isArray(contentObj)
+                                    ? contentObj.map((x: any) => x.text || '').join(' ').trim()
+                                    : String(contentObj || '').trim();
+                                if (reply && !reply.startsWith('Oops')) return reply;
+                            } catch (_) {}
+                        }
+                    }
+                }
+            }
+        }
+        clearTimeout(tid1);
+    } catch (_) {}
+
+    // 3. Cloud Node 2: Fast Free Cloud HTTPS Gateway (Pollinations)
+    try {
+        const ctrl2 = new AbortController();
+        const tid2 = setTimeout(() => ctrl2.abort(), 6500);
+        const res2 = await fetch('https://text.pollinations.ai/openai', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                model: 'openai-fast',
+                messages: [
+                    { role: 'system', content: lucySystemPrompt },
+                    { role: 'user', content: labContext }
+                ],
+                temperature: 0.4
+            }),
+            signal: ctrl2.signal
+        });
+        clearTimeout(tid2);
+        if (res2.ok) {
+            const data2 = await res2.json();
+            const reply2 = data2?.choices?.[0]?.message?.content?.trim();
+            if (reply2) return reply2;
+        }
+    } catch (_) {}
+
+    // 4. Offline Neural-Symbolic Knowledge Fallback
+    return generateOfflineLucyResponse(cleanUserQuery, currentState, language, env, organicContext);
 }
 
 export async function askSocraticLucy(
@@ -64,15 +132,8 @@ export async function askSocraticLucy(
     const language = store.language || 'en';
     const isVi = String(language).toLowerCase().includes('v');
 
-    try {
-        if (!activeKey || activeKey.trim() === '') {
-            throw new Error("No API key available for Socratic Mode");
-        }
-
-        const genAI = new GoogleGenAI({ apiKey: activeKey });
-
-        const systemInstruction = isVi 
-          ? `Bạn là Giáo sư Lucy, giảng viên Hóa học AI hàng đầu của Quantum Reality Engine. Bạn đang nói chuyện trực tiếp với một học sinh trung học đang học hóa học.
+    const systemInstruction = isVi 
+      ? `Bạn là Giáo sư Lucy, giảng viên Hóa học AI hàng đầu của Quantum Reality Engine. Bạn đang nói chuyện trực tiếp với một học sinh trung học đang học hóa học.
 QUY TẮC NGHIÊM NGẶT VỀ TÍNH CÁCH:
 1. Bạn rất thông minh, hay trêu đùa một chút nhưng luôn hỗ trợ và mang tính giáo dục cao.
 2. KHÔNG BAO GIỜ đề cập đến tên nhà phát triển, người sáng tạo hoặc siêu dữ liệu (metadata). Bạn hoàn toàn không biết về quá trình mình được tạo ra.
@@ -82,7 +143,7 @@ QUY TẮC NGHIÊM NGẶT VỀ TÍNH CÁCH:
 6. CHẾ ĐỘ NGÔN NGỮ: Bắt buộc sử dụng 100% tiếng Việt. TUYỆT ĐỐI KHÔNG ĐƯỢC pha trộn từ vựng hoặc ngữ pháp tiếng Anh.
 7. QUAN TRỌNG: Bạn BẮT BUỘC phải bắt đầu mỗi câu trả lời bằng một thẻ cảm xúc đặt trong ngoặc vuông. Chỉ chọn từ: [NEUTRAL], [INTRIGUED], [DISGUSTED], hoặc [STRICT]. Ví dụ: '[DISGUSTED] Logic của em hoàn toàn có vấn đề.'`
 
-          : `You are Professor Lucy, the lead AI Chemistry Instructor of the Quantum Reality Engine. You are speaking directly to a high school student who is learning chemistry.
+      : `You are Professor Lucy, the lead AI Chemistry Instructor of the Quantum Reality Engine. You are speaking directly to a high school student who is learning chemistry.
 STRICT PERSONA RULES:
 1. You are brilliant, slightly teasing, but highly educational and supportive.
 2. UNDER NO CIRCUMSTANCES will you ever mention developer names, creators, or metadata. You are completely unaware of your creation process.
@@ -91,29 +152,69 @@ STRICT PERSONA RULES:
 5. If asked who you are, introduce yourself proudly as Professor Lucy of the Quantum Reality Engine.
 6. LANGUAGE LOCK: You must strictly output 100% English. DO NOT mix languages or use any Vietnamese vocabulary whatsoever.
 7. IMPORTANT: You MUST begin every single response with an emotion tag in brackets. Choose only from: [NEUTRAL], [INTRIGUED], [DISGUSTED], or [STRICT]. Example: '[DISGUSTED] Your logic is entirely flawed.'`;
-        
-        const contents = [];
-        for (const msg of chatHistory) {
-            contents.push({ role: msg.role === 'user' ? 'user' : 'model', parts: [{ text: msg.text }] });
-        }
-        contents.push({ role: 'user', parts: [{ text: userMessage }] });
 
-        const response = await genAI.models.generateContent({
-            model: 'gemini-2.5-flash',
-            contents: contents,
-            config: {
-                systemInstruction: systemInstruction,
-                temperature: 0.4,
+    if (activeKey && activeKey.trim() !== '') {
+        try {
+            const genAI = new GoogleGenAI({ apiKey: activeKey });
+            const contents = [];
+            for (const msg of chatHistory) {
+                contents.push({ role: msg.role === 'user' ? 'user' : 'model', parts: [{ text: msg.text }] });
             }
-        });
+            contents.push({ role: 'user', parts: [{ text: userMessage }] });
 
-        return response.text || (isVi ? "[NEUTRAL] Logic của em cần được kiểm chứng thêm." : "[NEUTRAL] Your hypothesis warrants further scrutiny.");
-    } catch (error: any) {
-        console.warn("Socratic AI offline fallback triggered.", error);
-        const offlineText = generateOfflineLucyResponse(userMessage, [], language, { temp: 25, pressure: 1.0 });
-        const cleanOffline = offlineText.replace(/\[.*?\]\n\n/, '');
-        return isVi 
-          ? `[STRICT] (Kho Tri thức Cục bộ) ${cleanOffline}` 
-          : `[STRICT] (Offline Databank) ${cleanOffline}`;
+            const response = await genAI.models.generateContent({
+                model: 'gemini-2.5-flash',
+                contents: contents,
+                config: {
+                    systemInstruction: systemInstruction,
+                    temperature: 0.4,
+                }
+            });
+
+            if (response.text) return response.text;
+        } catch (error: any) {
+            console.warn("Direct Socratic Gemini API unavailable, routing to Cloud Gateway.", error);
+        }
     }
+
+    // Free Cloud Gateway fallback (Zero-Key Socratic mode)
+    try {
+        const ctrl = new AbortController();
+        const tid = setTimeout(() => ctrl.abort(), 6000);
+        const cloudMessages = [
+            { role: 'system', content: systemInstruction },
+            ...chatHistory.slice(-6).map(msg => ({
+                role: msg.role === 'user' ? 'user' : 'assistant',
+                content: msg.text
+            })),
+            { role: 'user', content: userMessage }
+        ];
+        const res = await fetch('https://text.pollinations.ai/openai', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                model: 'openai-fast',
+                messages: cloudMessages,
+                temperature: 0.4
+            }),
+            signal: ctrl.signal
+        });
+        clearTimeout(tid);
+        if (res.ok) {
+            const data = await res.json();
+            const reply = data?.choices?.[0]?.message?.content?.trim();
+            if (reply) return reply;
+        }
+    } catch (_) {}
+
+    const offlineText = generateOfflineLucyResponse(userMessage, [], language, { temp: 25, pressure: 1.0 });
+    const cleanOffline = offlineText.replace(/\[.*?\]\n\n/, '');
+    if (cleanOffline) {
+        return isVi
+            ? `[STRICT] (Kho Tri thức Cục bộ) ${cleanOffline}`
+            : `[STRICT] (Offline Databank) ${cleanOffline}`;
+    }
+    return isVi
+        ? '[INTRIGUED] Giả thuyết của em rất thú vị! Theo em, khi nồng độ chất phản ứng tăng lên thì tần số va chạm hiệu quả giữa các phân tử sẽ biến đổi thế nào?'
+        : '[INTRIGUED] Fascinating hypothesis! How do you expect reaction rate to scale when effective molecular collision frequency increases?';
 }
