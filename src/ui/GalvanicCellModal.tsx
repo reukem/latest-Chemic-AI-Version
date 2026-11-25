@@ -87,9 +87,9 @@ export const GalvanicCellModal: React.FC<GalvanicCellModalProps> = ({ isOpen, on
         ctx.strokeStyle = '#cbd5e1';
         ctx.lineWidth = 1.5;
         ctx.strokeRect(znX, beakerY - 35, 24, beakerH + 15);
-        ctx.fillStyle = '#0f172a';
+        ctx.fillStyle = '#e2e8f0';
         ctx.font = 'bold 11px monospace';
-        ctx.fillText('Zn (-)', znX - 2, beakerY - 42);
+        ctx.fillText('Zn (-)', znX - 4, beakerY - 44);
 
         // Cathode: Copper Electrode (Cu, Reddish-brown plate)
         const cuX = b2X + beakerW * 0.45;
@@ -122,9 +122,9 @@ export const GalvanicCellModal: React.FC<GalvanicCellModalProps> = ({ isOpen, on
         ctx.lineWidth = 10;
         ctx.stroke();
 
-        ctx.fillStyle = '#ffffff';
-        ctx.font = 'bold 9px monospace';
-        ctx.fillText('CẦU MUỐI (KNO₃)', (sbLeft + sbRight) / 2 - 42, sbTop - 6);
+        ctx.fillStyle = '#e0f2fe';
+        ctx.font = 'bold 10px monospace';
+        ctx.fillText(isVi ? 'CẦU MUỐI (KNO₃)' : 'SALT BRIDGE (KNO₃)', (sbLeft + sbRight) / 2 - 54, sbTop - 16);
 
         // External Wire & Circuit
         const wireTop = h * 0.15;

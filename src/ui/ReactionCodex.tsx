@@ -17,6 +17,8 @@ export interface ReactionEntry {
     descriptionVI: string;
     effect?: string;
     hazardLevel?: string;
+    reactants?: string[];
+    minTemp?: number;
 }
 
 export interface ReactionCodexProps {
@@ -83,7 +85,9 @@ export default function ReactionCodex({
                 description: rule.mechanism?.EN || rule.message.EN,
                 descriptionVI: rule.mechanism?.VN || rule.message.VN,
                 effect: rule.effect,
-                hazardLevel: rule.hazardLevel
+                hazardLevel: rule.hazardLevel,
+                reactants: rule.reactants || [],
+                minTemp: rule.minTemperature
             });
         });
 
