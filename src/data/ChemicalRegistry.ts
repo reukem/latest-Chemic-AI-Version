@@ -6515,5 +6515,172 @@ export const REACTION_RULES: ReactionRule[] = [
         effect: 'bubbles',
         temperatureSpike: 25,
     },
+    {
+        reactants: ["AgNO3", "HCl"],
+        product: "AgCl_PRECIPITATE",
+        products: ["AgCl_PRECIPITATE", "HNO3"],
+        equation: {
+            EN: "AgNO₃ (aq) + HCl (aq) → AgCl ↓ (Curdy White) + HNO₃ (aq)",
+            VN: "AgNO₃ (dd) + HCl (dd) → AgCl ↓ (Trắng kết tủa) + HNO₃ (dd)"
+        },
+        reactionType: {
+            EN: "Halide Ion Identification (Precipitation)",
+            VN: "Nhận Biết Ion Clorua (Phản Ứng Kết Tủa)"
+        },
+        mechanism: {
+            EN: "Silver cations (Ag⁺) immediately combine with chloride ions (Cl⁻) from HCl to form insoluble curdy white Silver Chloride (Ksp = 1.8×10⁻¹⁰).",
+            VN: "Ion bạc (Ag⁺) kết hợp tức thì với ion clorua (Cl⁻) trong HCl tạo kết tủa trắng không tan AgCl (Ksp = 1,8×10⁻¹⁰)."
+        },
+        message: {
+            EN: "Instant curdy white AgCl precipitate formed! Classic diagnostic test for Cl⁻ ions.",
+            VN: "Xuất hiện kết tủa trắng AgCl đặc trưng ngay lập tức! Đây là phản ứng nhận biết kinh điển ion Cl⁻."
+        },
+        effect: 'precipitate',
+        precipitateColor: '#f8fafc',
+        temperatureSpike: 4,
+    },
+    {
+        reactants: ["AgNO3", "SALT_WATER"],
+        product: "AgCl_PRECIPITATE",
+        products: ["AgCl_PRECIPITATE", "SALT_WATER"],
+        equation: {
+            EN: "AgNO₃ (aq) + NaCl (aq) → AgCl ↓ (Curdy White) + NaNO₃ (aq)",
+            VN: "AgNO₃ (dd) + NaCl (dd) → AgCl ↓ (Trắng kết tủa) + NaNO₃ (dd)"
+        },
+        reactionType: {
+            EN: "Double Displacement Precipitation",
+            VN: "Phản Ứng Trao Đổi Ion Tạo Kết Tủa"
+        },
+        mechanism: {
+            EN: "Aqueous Ag⁺ and Cl⁻ ions precipitate rapidly as dense white AgCl while Na⁺ and NO₃⁻ remain spectator ions.",
+            VN: "Ion Ag⁺ và Cl⁻ kết hợp tạo kết tủa trắng AgCl, trong khi Na⁺ và NO₃⁻ là các ion trung lập trong dung dịch."
+        },
+        message: {
+            EN: "White curdy Silver Chloride (AgCl ↓) precipitates immediately from NaCl + AgNO₃!",
+            VN: "Kết tủa trắng AgCl ↓ xuất hiện tức thì khi trộn dung dịch NaCl với AgNO₃!"
+        },
+        effect: 'precipitate',
+        precipitateColor: '#f8fafc',
+        temperatureSpike: 3,
+    },
+    {
+        reactants: ["CuSO4", "KOH"],
+        product: "CuOH2_PRECIPITATE",
+        products: ["CuOH2_PRECIPITATE", "KNO3"],
+        equation: {
+            EN: "CuSO₄ (aq) + 2KOH (aq) → Cu(OH)₂ ↓ (Sky-Blue Gel) + K₂SO₄ (aq)",
+            VN: "CuSO₄ (dd) + 2KOH (dd) → Cu(OH)₂ ↓ (Xanh Lam) + K₂SO₄ (dd)"
+        },
+        reactionType: {
+            EN: "Transition Metal Hydroxide Precipitation",
+            VN: "Kết Tủa Hiđroxit Kim Loại Chuyển Tiếp"
+        },
+        mechanism: {
+            EN: "Hydroxide ions from KOH coordinate with aqueous Cu²⁺ ions to precipitate gelatinous sky-blue Copper(II) Hydroxide.",
+            VN: "Ion OH⁻ từ KOH kết hợp với ion Cu²⁺ tạo kết tủa keo màu xanh lam đặc trưng Cu(OH)₂."
+        },
+        message: {
+            EN: "Vibrant sky-blue Copper(II) Hydroxide (Cu(OH)₂ ↓) gelatinous precipitate formed!",
+            VN: "Tạo kết tủa xanh lam đặc trưng của Đồng(II) Hiđroxit Cu(OH)₂ ↓!"
+        },
+        effect: 'precipitate',
+        precipitateColor: '#0284c7',
+        temperatureSpike: 5,
+    },
+    {
+        reactants: ["FeCl3", "KOH"],
+        product: "FeOH3_PRECIPITATE",
+        products: ["FeOH3_PRECIPITATE", "SALT_WATER"],
+        equation: {
+            EN: "FeCl₃ (aq) + 3KOH (aq) → Fe(OH)₃ ↓ (Rust-Brown) + 3KCl (aq)",
+            VN: "FeCl₃ (dd) + 3KOH (dd) → Fe(OH)₃ ↓ (Nâu Đỏ) + 3KCl (dd)"
+        },
+        reactionType: {
+            EN: "Iron(III) Hydroxide Precipitation",
+            VN: "Nhận Biết Ion Fe³⁺ (Kết Tủa Nâu Đỏ)"
+        },
+        mechanism: {
+            EN: "Fe³⁺ reacts rapidly with OH⁻ ions from KOH to form insoluble rust-brown Iron(III) Hydroxide.",
+            VN: "Ion Fe³⁺ tác dụng với ion OH⁻ tạo kết tủa màu nâu đỏ không tan Fe(OH)₃."
+        },
+        message: {
+            EN: "Dense rust-brown Iron(III) Hydroxide (Fe(OH)₃ ↓) precipitates immediately!",
+            VN: "Xuất hiện kết tủa nâu đỏ Fe(OH)₃ ↓ đặc trưng của muối Sắt(III)!"
+        },
+        effect: 'precipitate',
+        precipitateColor: '#b45309',
+        temperatureSpike: 5,
+    },
+    {
+        reactants: ["FeSO4", "KOH"],
+        product: "FeOH2_PRECIPITATE",
+        products: ["FeOH2_PRECIPITATE", "KNO3"],
+        equation: {
+            EN: "FeSO₄ (aq) + 2KOH (aq) → Fe(OH)₂ ↓ (Dirty Green) + K₂SO₄ (aq)",
+            VN: "FeSO₄ (dd) + 2KOH (dd) → Fe(OH)₂ ↓ (Trắng Xanh) + K₂SO₄ (dd)"
+        },
+        reactionType: {
+            EN: "Iron(II) Hydroxide Precipitation",
+            VN: "Nhận Biết Ion Fe²⁺ (Kết Tủa Trắng Xanh)"
+        },
+        mechanism: {
+            EN: "Fe²⁺ ions combine with OH⁻ to form pale dirty-green Iron(II) Hydroxide precipitate.",
+            VN: "Ion Fe²⁺ kết hợp với OH⁻ tạo kết tủa trắng xanh Fe(OH)₂ đặc trưng."
+        },
+        message: {
+            EN: "Pale dirty-green Iron(II) Hydroxide (Fe(OH)₂ ↓) precipitate formed!",
+            VN: "Tạo kết tủa trắng xanh Fe(OH)₂ ↓ đặc trưng của muối Sắt(II)!"
+        },
+        effect: 'precipitate',
+        precipitateColor: '#4ade80',
+        temperatureSpike: 4,
+    },
+    {
+        reactants: ["CUPRIC_OXIDE", "HCl"],
+        product: "CuCl2",
+        products: ["CuCl2", "DISTILLED_WATER"],
+        equation: {
+            EN: "CuO (s, Black) + 2HCl (aq) → CuCl₂ (aq, Cyan-Blue) + H₂O (l)",
+            VN: "CuO (r, Đen) + 2HCl (dd) → CuCl₂ (dd, Xanh Ngọc) + H₂O (l)"
+        },
+        reactionType: {
+            EN: "Basic Oxide + Acid Neutralization",
+            VN: "Oxit Bazơ Tác Dụng Với Axit"
+        },
+        mechanism: {
+            EN: "Protons from HCl attack the oxide lattice of black CuO, dissolving it into vivid cyan-blue aqueous Copper(II) Chloride.",
+            VN: "Axit HCl hòa tan hoàn toàn bột CuO màu đen, tạo dung dịch muối CuCl₂ màu xanh ngọc đặc trưng."
+        },
+        message: {
+            EN: "Black Copper(II) Oxide dissolves cleanly into vivid turquoise-blue CuCl₂ solution!",
+            VN: "Bột đen CuO tan hoàn toàn tạo dung dịch CuCl₂ màu xanh lam ngọc tuyệt đẹp!"
+        },
+        effect: 'bubbles',
+        temperatureSpike: 12,
+    },
+    {
+        reactants: ["AgNO3", "BaCl2"],
+        product: "AgCl_PRECIPITATE",
+        products: ["AgCl_PRECIPITATE", "SALT_WATER"],
+        equation: {
+            EN: "2AgNO₃ (aq) + BaCl₂ (aq) → 2AgCl ↓ (White) + Ba(NO₃)₂ (aq)",
+            VN: "2AgNO₃ (dd) + BaCl₂ (dd) → 2AgCl ↓ (Trắng) + Ba(NO₃)₂ (dd)"
+        },
+        reactionType: {
+            EN: "Double Displacement Halide Precipitation",
+            VN: "Phản Ứng Trao Đổi Tạo Kết Tủa AgCl"
+        },
+        mechanism: {
+            EN: "Silver ions precipitate chloride ions from Barium Chloride as insoluble white AgCl.",
+            VN: "Ion Ag⁺ kết hợp với Cl⁻ từ BaCl₂ tạo kết tủa trắng không tan AgCl."
+        },
+        message: {
+            EN: "Curdy white AgCl ↓ precipitates immediately from AgNO₃ + BaCl₂!",
+            VN: "Xuất hiện kết tủa trắng AgCl ↓ tức thì từ AgNO₃ + BaCl₂!"
+        },
+        effect: 'precipitate',
+        precipitateColor: '#f8fafc',
+        temperatureSpike: 4,
+    },
 ];
 
