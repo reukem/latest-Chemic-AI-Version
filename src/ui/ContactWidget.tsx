@@ -42,7 +42,7 @@ export default function ContactWidget() {
           <div className="flex flex-col space-y-2.5 relative z-10">
             {/* Email Link */}
             <a 
-              href="mailto:support@chemic-ai.org" 
+              href="mailto:notreukem@gmail.com" 
               onClick={() => audioManager.playClick()}
               onMouseEnter={() => audioManager.playHover()}
               className="flex items-center justify-between p-3 rounded-2xl bg-[#071628]/80 hover:bg-[#0a2340] border border-cyan-950 hover:border-cyan-400/80 transition-all group shadow-sm cursor-pointer"
@@ -58,7 +58,7 @@ export default function ContactWidget() {
                     {isVi ? 'HÒM THƯ DỰ ÁN' : 'PROJECT MAIL'}
                   </span>
                   <span className="text-xs font-bold text-slate-200 font-mono group-hover:text-cyan-300 transition-colors truncate">
-                    support@chemic-ai.org
+                    notreukem@gmail.com
                   </span>
                 </div>
               </div>
@@ -67,7 +67,7 @@ export default function ContactWidget() {
 
             {/* YouTube Link */}
             <a 
-              href="https://www.youtube.com/@ChemicAI_Official" 
+              href="https://www.youtube.com/@reukem" 
               target="_blank" 
               rel="noopener noreferrer" 
               onClick={() => audioManager.playClick()}
@@ -82,10 +82,10 @@ export default function ContactWidget() {
                 </div>
                 <div className="flex flex-col min-w-0">
                   <span className="text-[9px] text-slate-400 font-mono uppercase tracking-widest">
-                    {isVi ? 'KÊNH HỌC TẬP' : 'ACADEMY CHANNEL'}
+                    {isVi ? 'KÊNH YOUTUBE' : 'YOUTUBE CHANNEL'}
                   </span>
                   <span className="text-xs font-bold text-slate-200 font-mono group-hover:text-rose-300 transition-colors truncate">
-                    @ChemicAI_Official
+                    @reukem
                   </span>
                 </div>
               </div>

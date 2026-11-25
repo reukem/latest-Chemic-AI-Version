@@ -24,7 +24,7 @@ export class GoogleAuthService {
         // Default Guest Student Profile
         return {
             name: 'Guest Scholar',
-            email: 'student@google.airiser.vn',
+            email: 'scholar@chemic-ai.lab',
             picture: 'https://api.dicebear.com/7.x/bottts/svg?seed=ChemicAI',
             isGoogleConnected: false,
             workspaceTier: 'Free Student'
