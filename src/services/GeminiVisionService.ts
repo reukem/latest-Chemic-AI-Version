@@ -58,7 +58,7 @@ export async function analyzeChemistryImage(
         const cleanBase64 = imageBase64.replace(/^data:image\/[a-z]+;base64,/, '');
 
         const response = await client.models.generateContent({
-            model: 'gemini-2.5-flash',
+            model: store.selectedModel || 'gemini-4-hydrogen',
             contents: [
                 {
                     role: 'user',

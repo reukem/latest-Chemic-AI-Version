@@ -50,6 +50,16 @@ export const getTableBenchY = (): number => {
     return Math.max(120, Math.round(vh * 0.78 - 270));
 };
 
+export interface ReactionHistoryItem {
+    equationEN: string;
+    equationVN: string;
+    typeEN: string;
+    typeVN: string;
+    ph: number;
+    temp: number;
+    time: string;
+}
+
 /**
  * The massive global simulation state strictly enforced by Zustand.
  * Triggers all React re-renders efficiently via targeted selector hooks.
@@ -59,6 +69,10 @@ export const getTableBenchY = (): number => {
 interface SimulationState {
     customApiKey: string | null;
     setCustomApiKey: (key: string | null) => void;
+    selectedModel: string;
+    setSelectedModel: (model: string) => void;
+    reactionHistory: ReactionHistoryItem[];
+    recordReactionHistory: (rxn: any, ph: number, temp: number) => void;
     appState: AppState;
     setAppState: (state: AppState) => void;
     activeTab: string;
@@ -655,6 +669,28 @@ const evaluateDynamicReactions = (container: Container, incomingReagents: string
 export const useSimulationStore = create<SimulationState>((set, get) => ({
     customApiKey: null,
     setCustomApiKey: (key) => set({ customApiKey: key }),
+    selectedModel: (typeof window !== 'undefined' && localStorage.getItem('chemic_ai_selected_model')) || 'gemini-4-hydrogen',
+    setSelectedModel: (model) => {
+        try { localStorage.setItem('chemic_ai_selected_model', model); } catch (_) {}
+        set({ selectedModel: model });
+    },
+    reactionHistory: [],
+    recordReactionHistory: (rxn, ph, temp) => {
+        if (!rxn) return;
+        const eqEN = rxn.equation?.EN || rxn.equation?.VN || '';
+        const eqVN = rxn.equation?.VN || eqEN;
+        if (!eqEN) return;
+        const entry: ReactionHistoryItem = {
+            equationEN: eqEN,
+            equationVN: eqVN,
+            typeEN: rxn.reactionType?.EN || 'Chemical Reaction',
+            typeVN: rxn.reactionType?.VN || 'Phản Ứng Hóa Học',
+            ph: Number(ph || 7),
+            temp: Number(temp || 25),
+            time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })
+        };
+        set((state) => ({ reactionHistory: [...state.reactionHistory.slice(-29), entry] }));
+    },
     appState: 'MENU',
     setAppState: (appState) => set({ appState }),
     activeTab: 'lab',
@@ -1062,6 +1098,7 @@ export const useSimulationStore = create<SimulationState>((set, get) => ({
         // Re-evaluate container pH if products were formed/reactants consumed
         if (triggeredReaction) {
             recalculateContainerPH(container);
+            get().recordReactionHistory(triggeredReaction, container.ph, currentTemp);
         }
         containers[containerIndex] = container;
 
@@ -1176,6 +1213,7 @@ export const useSimulationStore = create<SimulationState>((set, get) => ({
         const triggeredReaction = evaluateDynamicReactions(target, Object.keys(source.contents), currentTemp);
         if (triggeredReaction) {
             recalculateContainerPH(target);
+            get().recordReactionHistory(triggeredReaction, target.ph, currentTemp);
         }
 
         containers[sourceIdx] = source;
