@@ -12,48 +12,69 @@ interface LabReportModalProps {
 
 export const LabReportModal: React.FC<LabReportModalProps> = ({ isOpen, onClose }) => {
     const language = useSimulationStore(state => state.language);
-    const isVi = language === 'VN';
+    const isVi = language === 'VN' || (language as string) === 'vi';
     const containers = useSimulationStore(state => state.containers);
     const env = useSimulationStore(state => state.env);
+    const rxnHist = useSimulationStore(state => state.reactionHistory || []);
 
     const [statusMessage, setStatusMessage] = React.useState<string | null>(null);
 
     const user = GoogleAuthService.getUser();
 
-    // Compile active experiment telemetry
+    // Compile active experiment telemetry + live reaction history
     const reportData: LabReportData = useMemo(() => {
         const phs = containers.map(c => c.ph || 7.0);
         const reactions: string[] = [];
         const observations: string[] = [];
 
+        rxnHist.forEach(hItem => {
+            const eq = isVi ? (hItem.equationVN || hItem.equationEN) : (hItem.equationEN || hItem.equationVN);
+            const tp = isVi ? (hItem.typeVN || hItem.typeEN) : (hItem.typeEN || hItem.typeVN);
+            if (eq) {
+                reactions.push(`${eq}  [${hItem.time}]`);
+                observations.push(`${tp ? tp + ': ' : ''}${eq} (pH ${Number(hItem.ph || 7).toFixed(2)}, ${Math.round(hItem.temp || 25)}°C)`);
+            }
+        });
+
         containers.forEach(c => {
             const chemKeys = Object.keys(c.contents || {});
-            if (chemKeys.length > 1) {
-                const names = chemKeys.map(k => CHEMICAL_REGISTRY[k]?.formula || k).join(' + ');
-                reactions.push(`${names} → Products (pH = ${c.ph?.toFixed(1)})`);
+            if (chemKeys.length > 0) {
+                const vLabel = (c.type === 'flask' ? (isVi ? 'Bình tam giác' : 'Flask') : (isVi ? 'Cốc' : 'Beaker')) + ' ' + (['Alpha', 'Beta', 'Gamma', 'Delta'][c.id] || `#${c.id + 1}`);
+                observations.push(
+                    isVi
+                        ? `${vLabel}: ${c.volume.toFixed(1)} mL, pH ${c.ph.toFixed(2)} (${c.ph < 6.5 ? 'Axit' : c.ph > 7.5 ? 'Bazơ' : 'Trung tính'}).`
+                        : `${vLabel}: ${c.volume.toFixed(1)} mL, pH ${c.ph.toFixed(2)} (${c.ph < 6.5 ? 'Acidic' : c.ph > 7.5 ? 'Alkaline' : 'Neutral'}).`
+                );
             }
-            if (c.ph < 6) observations.push(isVi ? `Bình #${c.id + 1}: Môi trường axit mạnh (pH ${c.ph.toFixed(1)}).` : `Vessel #${c.id + 1}: Acidic matrix (pH ${c.ph.toFixed(1)}).`);
-            if (c.ph > 8) observations.push(isVi ? `Bình #${c.id + 1}: Môi trường kiềm bazơ (pH ${c.ph.toFixed(1)}).` : `Vessel #${c.id + 1}: Alkaline matrix (pH ${c.ph.toFixed(1)}).`);
         });
 
         if (observations.length === 0) {
-            observations.push(isVi ? 'Hệ thống đo lường ổn định ở điều kiện tiêu chuẩn.' : 'System steady-state telemetry recorded under standard STP conditions.');
+            observations.push(
+                isVi
+                    ? 'Chưa có hóa chất nào được pha trộn trong phiên này. Hãy rót hóa chất trên bàn thí nghiệm để ghi nhận tự động.'
+                    : 'No reagents mixed yet in this session. Pour reagents on the lab bench to auto-record live observations.'
+            );
         }
 
         return {
-            title: isVi ? 'Báo Cáo Thí Nghiệm Hóa Học Lượng Tử' : 'Quantum Chemistry Experimental Lab Report',
-            experimentType: isVi ? 'Khảo Sát Động Học & Cân Bằng Hóa Học' : 'Reaction Stoichiometry & Kinetics',
+            title: isVi ? 'Báo Cáo Thí Nghiệm Hóa Học Chemic-AI' : 'Chemic-AI Experimental Lab Report',
+            experimentType: isVi ? 'Nhật Ký Thực Nghiệm & Cân Bằng Phản Ứng' : 'Live Reaction & Stoichiometry Log',
             containers: containers,
             reactionsEncountered: reactions,
-            temperatureRange: { min: env.temp, max: env.temp + 15 },
+            temperatureRange: {
+                min: env.temp,
+                max: Math.max(env.temp, ...rxnHist.map(v => v.temp || env.temp))
+            },
             phValues: phs,
             observations: observations,
             conclusions: [
-                isVi ? 'Các phương trình hóa học diễn ra tuân thủ định luật bảo toàn khối lượng và năng lượng.' : 'Reactions follow mass conservation and thermodynamic spontaneity criteria.',
+                reactions.length > 0
+                    ? (isVi ? `Đã ghi nhận ${reactions.length} phản ứng thực nghiệm tuân thủ bảo toàn khối lượng và năng lượng.` : `Recorded ${reactions.length} live experimental reactions obeying mass and energy conservation.`)
+                    : (isVi ? 'Các phương trình hóa học diễn ra tuân thủ định luật bảo toàn khối lượng và năng lượng.' : 'Reactions follow mass conservation and thermodynamic spontaneity criteria.'),
                 isVi ? 'Đã hoàn thành các tiêu chuẩn an toàn phòng thí nghiệm và giáo dục GDPT 2018.' : 'Verified compliant with lab safety protocols and curriculum benchmarks.'
             ]
         };
-    }, [containers, env, isVi]);
+    }, [containers, env, isVi, rxnHist]);
 
     const reportHtml = useMemo(() => {
         return LabReportExporter.generateHtmlReport(reportData, language);

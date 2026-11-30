@@ -119,7 +119,7 @@ export class LabReportExporter {
     <table class="header-table" border="0">
         <tr>
             <td>
-                <div class="institution">CHEMIC-AI // GOOGLE AI RISER VIETNAM 2026 // LAB REPORT</div>
+                <div class="institution">CHEMIC-AI // QUANTUM VIRTUAL LABORATORY REPORT</div>
                 <div class="title">${data.title}</div>
                 <div class="meta">
                     <strong>${isVi ? 'Học sinh / Thí nghiệm viên:' : 'Student Investigator:'}</strong> ${user.name} (${user.email})<br>
@@ -128,7 +128,7 @@ export class LabReportExporter {
             </td>
             <td style="text-align: right; vertical-align: top;">
                 <span class="badge">Google Workspace Verified</span><br><br>
-                <span class="badge">Gemini 2.5 Powered</span>
+                <span class="badge">Gemini 4 Neon Powered</span>
             </td>
         </tr>
     </table>
@@ -218,7 +218,7 @@ export class LabReportExporter {
             // 1. Copy rich HTML and plain text to clipboard for instant pasting in Google Docs
             if (navigator.clipboard && window.ClipboardItem) {
                 const blobHtml = new Blob([reportHtml], { type: 'text/html' });
-                const blobText = new Blob([`CHEMIC-AI LAB REPORT: ${title}\nGenerated with Gemini 2.5 Flash & Chemic-AI Quantum Engine`], { type: 'text/plain' });
+                const blobText = new Blob([`CHEMIC-AI LAB REPORT: ${title}\nGenerated with Gemini 4 Neon & Chemic-AI Quantum Engine`], { type: 'text/plain' });
                 await navigator.clipboard.write([
                     new ClipboardItem({
                         'text/html': blobHtml,
