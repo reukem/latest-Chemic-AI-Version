@@ -227,6 +227,9 @@ npx playwright test
 - [x] **Galvanic Cell & Electrochemistry Simulator:** Daniell cell ($Zn/Cu$), SHE reference, real-time voltmeter readouts, and salt-bridge ion transport.
 - [x] **Reaction Kinetics & Activation Energy Simulator:** Arrhenius temperature-rate curves, Maxwell-Boltzmann kinetic energy distributions, and reaction orders.
 - [x] **Offline Lucy Pedagogical Neural Brain:** Zero-latency offline AI mentor with dual-language audio synthesis, volume sliders, and Socratic guidance.
+- [x] **Gemini 4 Model Switcher & Google Search Grounding (v2.1):** Select across Gemini 4 Neon / Hydrogen / Argon / Carbon / 3.5 Flash-Lite via the Interactions API with live connection diagnostics and Google Search citations.
+- [x] **Zero-Key Scientific Literature Cascade (v2.1):** Automatic live chemistry lookup across **NIH PubChem PUG REST** (115M+ compounds), **Wikipedia Chemistry** (EN/VI), and **EMBL-EBI Europe PMC** peer-reviewed abstracts.
+- [x] **Expanded Diagnostic Precipitation Rules & Live Reaction Reports (v2.1):** Added 7 new halide & transition-metal hydroxide rules ($AgCl$, $Cu(OH)_2$, $Fe(OH)_3$, $Fe(OH)_2$, $CuO + HCl$), live reaction-history Lab Report export, and WebP sprite optimization reducing `Chemic-AI Ultimate.html` by 25.5% (`12.12 MB` → `9.04 MB`).
 - [ ] **Live2D Real-Time Voice Model:** Upgrading Professor Lucy with full lip-synced Live2D animations and bidirectional WebRTC voice streaming.
 
 ---
