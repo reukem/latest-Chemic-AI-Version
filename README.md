@@ -1,9 +1,9 @@
 # Chemic-AI Ultimate: The Quantum Reality Chemistry Engine
 ### *A High-Performance "Safe-Failure" Virtual Laboratory & AI Mentor for Secondary Chemistry Education*
 
-[![Build with Google AI](https://img.shields.io/badge/Google%20AI-Gemini%202.5%20Flash-4285F4?style=for-the-badge&logo=google)](https://ai.google.dev/)
-[![Live Demo](https://img.shields.io/badge/Live%20Demo-GitHub%20Pages-success?style=for-the-badge&logo=github)](https://reukem.github.io/latest-Chemic-AI-Version/)
-[![Container](https://img.shields.io/badge/Cloud%20Run-Ready-4285F4?style=for-the-badge&logo=google-cloud)](https://cloud.google.com/run)
+[![Build with Google AI](https://img.shields.io/badge/Google%20AI-Gemini%204%20%2B%20PubChem-4285F4?style=for-the-badge&logo=google)](https://ai.google.dev/)
+[![Live Demo](https://img.shields.io/badge/Live%20App-Cloud%20Run-success?style=for-the-badge&logo=google-cloud)](https://chemic-ai-971325066436.asia-southeast1.run.app/)
+[![GitHub Pages](https://img.shields.io/badge/Mirror-GitHub%20Pages-222222?style=for-the-badge&logo=github)](https://reukem.github.io/latest-Chemic-AI-Version/)
 [![Docker](https://img.shields.io/badge/Docker-Ready-2496ED?style=for-the-badge&logo=docker)](Dockerfile)
 [![React](https://img.shields.io/badge/React%2018-TypeScript-61DAFB?style=for-the-badge&logo=react)](https://reactjs.org/)
 [![Vite](https://img.shields.io/badge/Vite-6.2-646CFF?style=for-the-badge&logo=vite)](https://vitejs.dev/)
@@ -12,7 +12,8 @@
 
 > **#AIRiserVietnam** • **#BuildwithGoogleAI**  
 > *Authored by [Ngô Minh Thiên Bảo (reukem)](https://github.com/reukem)*  
-> **🌐 Live Cloud Deployment:** [https://reukem.github.io/latest-Chemic-AI-Version/](https://reukem.github.io/latest-Chemic-AI-Version/)  
+> **🌐 Live Cloud Deployment (Primary):** [https://chemic-ai-971325066436.asia-southeast1.run.app/](https://chemic-ai-971325066436.asia-southeast1.run.app/)  
+> **GitHub Pages Mirror:** [https://reukem.github.io/latest-Chemic-AI-Version/](https://reukem.github.io/latest-Chemic-AI-Version/)  
 > **Repository:** [https://github.com/reukem/latest-Chemic-AI-Version](https://github.com/reukem/latest-Chemic-AI-Version)
 
 ---
@@ -184,9 +185,10 @@ npm run build
 
 ### ☁️ Cloud Hosting & Deployment
 
-#### Option 1: Live Cloud URL (GitHub Pages)
-Chemic-AI is automatically built and deployed to GitHub Pages on every commit via GitHub Actions:
-- **Live URL:** [https://reukem.github.io/latest-Chemic-AI-Version/](https://reukem.github.io/latest-Chemic-AI-Version/)
+#### Option 1: Live Cloud Hosting (Google Cloud Run + GitHub Pages Mirror)
+Chemic-AI is deployed live on Google Cloud Run (`asia-southeast1`) and automatically mirrored to GitHub Pages on every commit:
+- **Primary Cloud Run URL:** [https://chemic-ai-971325066436.asia-southeast1.run.app/](https://chemic-ai-971325066436.asia-southeast1.run.app/)
+- **GitHub Pages Mirror:** [https://reukem.github.io/latest-Chemic-AI-Version/](https://reukem.github.io/latest-Chemic-AI-Version/)
 
 #### Option 2: Container Cloud Hosting (Google Cloud Run / AWS / Docker)
 Build and run the production Nginx Alpine image on Google Cloud Run, Railway, Render, or Docker:
